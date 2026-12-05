@@ -20,6 +20,37 @@
     });
   }
 
+  /* ---- Connection Sphere: it lives on another site, so it can't see this
+     page's colours. Tell it in its address before it loads, and again if the
+     page ever switches between light and dark while it is open. ---- */
+  (function () {
+    var frame = document.querySelector('iframe[src^="https://sillyspaces-h.onrender.com"]');
+    if (!frame) return;
+    var origin = "https://sillyspaces-h.onrender.com";
+    var darkQ = window.matchMedia("(prefers-color-scheme: dark)");
+    function pageTheme() {
+      var set = root.getAttribute("data-theme");
+      if (set === "dark" || set === "light") return set;
+      var scheme = getComputedStyle(root).colorScheme || "";
+      // "light" alone (as now) means the page never goes dark
+      if (scheme.indexOf("dark") < 0) return "light";
+      if (scheme.indexOf("light") < 0) return "dark";
+      return darkQ.matches ? "dark" : "light";
+    }
+    var url = new URL(frame.getAttribute("src"));
+    url.searchParams.set("theme", pageTheme());
+    frame.setAttribute("src", url.toString());
+    var last = pageTheme();
+    function send() {
+      var t = pageTheme();
+      if (t === last) return;
+      last = t;
+      if (frame.contentWindow) frame.contentWindow.postMessage({ type: "ss-theme", theme: t }, origin);
+    }
+    if (darkQ.addEventListener) darkQ.addEventListener("change", send);
+    if (window.MutationObserver) new MutationObserver(send).observe(root, { attributes: true, attributeFilter: ["data-theme", "style", "class"] });
+  })();
+
   /* ---- Nav: hairline once you scroll, mobile menu ---- */
   var nav = document.querySelector(".nav");
   var links = document.querySelector(".nav-links");
