@@ -5,27 +5,18 @@
   var root = document.documentElement;
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ---- Theme toggle ----
-     The inline script in <head> already applied the saved theme before paint,
-     so this only wires the button. */
+  /* ---- Sun in the corner. A press just makes it shine. ---- */
+  try { localStorage.removeItem("ss-theme"); } catch (e) {}
+  root.removeAttribute("data-theme");
   var toggle = document.querySelector(".theme-toggle");
-  function paintStatusBar() {
-    var t = root.getAttribute("data-theme");
-    if (!t) return;
-    document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
-      m.setAttribute("content", t === "dark" ? "#1b1a18" : "#f6f3ed");
-    });
-  }
-  paintStatusBar();
   if (toggle) {
+    var shineTimer = 0;
     toggle.addEventListener("click", function () {
-      var systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      var current = root.getAttribute("data-theme") || (systemDark ? "dark" : "light");
-      var next = current === "dark" ? "light" : "dark";
-      root.setAttribute("data-theme", next);
-      try { localStorage.setItem("ss-theme", next); } catch (e) {}
-      paintStatusBar();
-      toggle.setAttribute("aria-label", next === "dark" ? "Switch to light mode" : "Switch to dark mode");
+      toggle.classList.remove("is-shining");
+      void toggle.offsetWidth;
+      toggle.classList.add("is-shining");
+      clearTimeout(shineTimer);
+      shineTimer = setTimeout(function () { toggle.classList.remove("is-shining"); }, reduce ? 400 : 900);
     });
   }
 
@@ -468,7 +459,7 @@
     revealEls.forEach(function (el) { el.classList.add("in"); });
   }
 
-  /* ---- Join: swipe the form and sphere pages, with the next one peeking. ---- */
+  /* ---- Join: form on the left, sphere on the right. The focused one is bigger. ---- */
   (function () {
     var section = document.getElementById("join");
     var viewport = document.getElementById("join-viewport");
@@ -477,88 +468,125 @@
       document.getElementById("join-panel-form"),
       document.getElementById("join-panel-sphere")
     ];
+    var n = panels.length;
     var label = section.querySelector(".join-now");
+    var title = document.getElementById("join-title");
+    var sub = document.getElementById("join-sub");
+    var eyebrow = document.getElementById("join-eyebrow");
+    var titles = ["The Silly Space Network", "Connection Sphere"];
+    var subs = [
+      "One day, I\u2019ll get you a metal card if you fill this out and swing by the spaces a couple times.",
+      "Make sure to fill out the adjacent form and every month you\u2019ll be emailed a silly question to test your connective strength with our other members."
+    ];
     var dots = section.querySelectorAll(".join-pager span");
     var page = 0;
-    var dragging = false;
-    var pid = 0;
-    var startX = 0;
-    var startScroll = 0;
-    var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    function snapLeft(el) {
-      return Math.round(el.offsetLeft - (viewport.clientWidth - el.offsetWidth) / 2);
+    var ready = false;
+    var motion = 0;
+    var phoneQ = window.matchMedia("(max-width: 734px)");
+    var track = viewport.querySelector(".join-track");
+    function clearMotion(el) {
+      el.style.transition = "";
+      el.style.transform = "";
+      el.style.height = "";
+      el.style.filter = "";
+      el.style.position = "";
+      el.style.top = "";
+      el.style.left = "";
+      el.style.right = "";
+      el.style.width = "";
     }
-    function go(p, instant) {
-      p = p < 0 ? 0 : p > 1 ? 1 : p;
-      var el = panels[p];
-      if (!el) return;
-      viewport.scrollTo({ left: snapLeft(el), behavior: instant || reduceMotion ? "auto" : "smooth" });
+    function clearTrack() {
+      if (!track) return;
+      track.style.transition = "";
+      track.style.height = "";
+      track.style.position = "";
     }
-    function sync() {
-      var view = viewport.getBoundingClientRect();
-      var mid = view.left + view.width / 2;
-      var next = 0;
-      var best = Infinity;
-      panels.forEach(function (el, i) {
-        var box = el.getBoundingClientRect();
-        var elMid = box.left + box.width / 2;
-        var dist = Math.abs(elMid - mid);
-        if (dist < best) { best = dist; next = i; }
-        var t = 1 - Math.min(1, dist / Math.max(1, view.width * 0.62));
-        t = t * t;
-        el.style.opacity = String(0.18 + t * 0.82);
-        el.style.setProperty("--in", String(t));
-        el.classList.toggle("is-on", t > 0.55);
-      });
+    function go(p) {
+      var next = ((p % n) + n) % n;
+      var animate = ready && !reduce && phoneQ.matches && next !== page && track && panels.every(Boolean);
+      var first = null;
+      var startTrack = 0;
+      if (animate) {
+        var origin = track.getBoundingClientRect().top;
+        startTrack = track.getBoundingClientRect().height;
+        first = panels.map(function (el) {
+          var box = el.getBoundingClientRect();
+          var filter = getComputedStyle(el).filter;
+          return {
+            top: box.top - origin,
+            height: box.height,
+            filter: !filter || filter === "none" ? "blur(0px)" : filter
+          };
+        });
+      }
       page = next;
+      panels.forEach(function (el, i) {
+        if (el) el.classList.toggle("is-on", i === page);
+      });
       section.classList.toggle("is-sphere", page === 1);
-      if (label) label.textContent = page === 1 ? "Sphere" : "Form";
+      if (title) title.textContent = titles[page];
+      if (sub) sub.textContent = subs[page];
+      if (eyebrow) eyebrow.hidden = page !== 0;
+      if (label) label.textContent = titles[page];
       dots.forEach(function (dot, i) { dot.classList.toggle("is-on", i === page); });
+      if (!animate) {
+        panels.forEach(function (el) { if (el) clearMotion(el); });
+        clearTrack();
+        return;
+      }
+      var token = ++motion;
+      panels.forEach(function (el) {
+        clearMotion(el);
+        el.style.transition = "none";
+      });
+      clearTrack();
+      void track.offsetWidth;
+      var originNow = track.getBoundingClientRect().top;
+      var endTrack = track.getBoundingClientRect().height;
+      var last = panels.map(function (el) {
+        var box = el.getBoundingClientRect();
+        return { top: box.top - originNow, height: box.height };
+      });
+      var ease = "cubic-bezier(0.4, 0, 0.2, 1)";
+      track.style.position = "relative";
+      track.style.height = startTrack + "px";
+      panels.forEach(function (el, i) {
+        el.style.position = "absolute";
+        el.style.left = "0";
+        el.style.right = "0";
+        el.style.width = "100%";
+        el.style.transition = "none";
+        el.style.top = first[i].top + "px";
+        el.style.height = first[i].height + "px";
+        el.style.filter = first[i].filter;
+      });
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          if (token !== motion) return;
+          track.style.transition = "height 0.7s " + ease;
+          track.style.height = endTrack + "px";
+          panels.forEach(function (el, i) {
+            el.style.transition = "top 0.7s " + ease + ", height 0.7s " + ease + ", filter 0.55s ease";
+            el.style.top = last[i].top + "px";
+            el.style.height = last[i].height + "px";
+            el.style.filter = "";
+          });
+        });
+      });
+      setTimeout(function () {
+        if (token !== motion) return;
+        panels.forEach(clearMotion);
+        clearTrack();
+      }, 950);
     }
-    viewport.addEventListener("scroll", sync, { passive: true });
-    viewport.addEventListener("pointerdown", function (e) {
-      if (e.pointerType !== "mouse" || e.button !== 0) return;
-      if (e.target.closest && e.target.closest("input, textarea, select, button, .join-card")) return;
-      dragging = true;
-      pid = e.pointerId;
-      startX = e.clientX;
-      startScroll = viewport.scrollLeft;
-      viewport.classList.add("is-drag");
-      try { viewport.setPointerCapture(pid); } catch (err) {}
-    });
-    viewport.addEventListener("pointermove", function (e) {
-      if (!dragging || e.pointerId !== pid) return;
-      viewport.scrollLeft = startScroll - (e.clientX - startX);
-    });
-    function stop(e) {
-      if (!dragging || (e && e.pointerId !== pid)) return;
-      dragging = false;
-      viewport.classList.remove("is-drag");
-      try { viewport.releasePointerCapture(pid); } catch (err) {}
-      var w = viewport.clientWidth || 1;
-      var dx = e.clientX - startX;
-      if (dx < -w * 0.12) go(1, false);
-      else if (dx > w * 0.12) go(0, false);
-      else { sync(); go(page, false); }
-    }
-    viewport.addEventListener("pointerup", stop);
-    viewport.addEventListener("pointercancel", stop);
-    section.addEventListener("keydown", function (e) {
-      if (e.key === "ArrowRight") { e.preventDefault(); go(1, false); }
-      if (e.key === "ArrowLeft") { e.preventDefault(); go(0, false); }
+    panels.forEach(function (el, i) {
+      if (!el) return;
+      el.addEventListener("click", function () {
+        if (i !== page) go(i);
+      });
     });
     dots.forEach(function (dot, i) {
-      dot.addEventListener("click", function () { go(i, false); });
-    });
-    var nextBtn = section.querySelector(".join-arrow-next");
-    var prevBtn = section.querySelector(".join-arrow-prev");
-    if (nextBtn) nextBtn.addEventListener("click", function (e) {
-      if (placing) { e.preventDefault(); return; }
-      go(1, false);
-    });
-    if (prevBtn) prevBtn.addEventListener("click", function (e) {
-      if (placing) { e.preventDefault(); return; }
-      go(0, false);
+      dot.addEventListener("click", function () { go(i); });
     });
     var cardBtns = section.querySelectorAll(".join-card");
     var cardList = section.querySelector(".join-cards");
@@ -586,12 +614,31 @@
     section.addEventListener("keydown", function (e) {
       if (e.key === "Escape") closeCards();
     });
-    window.addEventListener("resize", function () { go(page, true); });
-    requestAnimationFrame(function () {
-      if (location.hash === "#sphere" || location.hash === "#join-sphere") go(1, true);
-      else go(0, true);
-      sync();
-    });
+    if (location.hash === "#sphere" || location.hash === "#join-sphere") go(1);
+    else go(0);
+    ready = true;
+  })();
+
+  /* ---- Phone: every person stands in the hero, not down the page. ---- */
+  (function () {
+    var phone = window.matchMedia("(max-width: 734px)");
+    var left = document.querySelector(".hero .scene-col-left");
+    var right = document.querySelector(".hero .scene-col-right");
+    var stage = document.querySelector("#events .events-stage");
+    var anchor = stage && stage.querySelector(":scope > .wrap");
+    var names = ["aidan", "kolbe", "amari", "julie", "paintbrush"];
+    var people = names.map(function (name) {
+      return document.querySelector(".scene-fig-" + name);
+    }).filter(Boolean);
+    if (!left || !right || !stage || !people.length) return;
+    function place() {
+      people.forEach(function (el, i) {
+        if (phone.matches) (i % 2 ? right : left).appendChild(el);
+        else stage.insertBefore(el, anchor);
+      });
+    }
+    place();
+    if (phone.addEventListener) phone.addEventListener("change", place);
   })();
 
   /* ---- Paintbrush man fades in with the other Hangouts people. ---- */
@@ -1051,6 +1098,10 @@
       if (!detail || !slide) return;
       var cap = slide.querySelector(".cap");
       var kind = slide.getAttribute("data-kind") || "";
+      if (slide.classList.contains("is-swapped")) {
+        detail.innerHTML = "<span class=\"kicker up\">Upcoming</span><h3>Coming soon</h3>";
+        return;
+      }
       if (!cap) { detail.innerHTML = ""; return; }
       detail.innerHTML = cap.innerHTML;
       var kicker = detail.querySelector(".kicker");
@@ -1078,12 +1129,23 @@
       viewport.scrollLeft = 0;
       if (jump) track.classList.add("is-jump");
       Array.prototype.forEach.call(slides(), function (el, i) {
-        el.classList.toggle("is-active", i === current);
+        var dist = Math.abs(i - current);
+        el.classList.toggle("is-active", dist === 0);
+        el.style.setProperty("--slide-s", dist === 0 ? "1" : dist === 1 ? "0.75" : "0.5");
       });
-      var ph = slide.querySelector(".ph") || slide;
+      var list = slides();
+      var wide = list.length ? list[0].offsetWidth : 0;
+      var gap = parseFloat(getComputedStyle(track).gap) || 0;
+      function scaleAt(i) {
+        var dist = Math.abs(i - current);
+        return dist === 0 ? 1 : dist === 1 ? 0.75 : 0.5;
+      }
+      var centerFrom = 0;
+      var si;
+      for (si = 0; si < current; si++) centerFrom += wide * scaleAt(si) + gap;
+      centerFrom += wide * scaleAt(current) / 2;
       var view = viewport.getBoundingClientRect();
-      var box = ph.getBoundingClientRect();
-      var next = trackX() + (view.left + view.width / 2) - (box.left + box.width / 2);
+      var next = trackX() + (view.left + view.width / 2) - centerFrom - track.getBoundingClientRect().left;
       track.style.transform = "translate3d(" + Math.round(next) + "px,0,0)";
       if (jump) {
         track.getBoundingClientRect();
@@ -1127,6 +1189,20 @@
       if (dragged) { e.preventDefault(); dragged = false; return; }
       var slide = e.target.closest(".slide");
       if (!slide) return;
+      if (slide.classList.contains("has-behind") && slide.classList.contains("is-active")) {
+        var swapped = slide.classList.contains("is-swapped");
+        var hitBehind = !!e.target.closest(".up-behind");
+        var hitPhoto = !!e.target.closest(".ph");
+        if (hitBehind || (swapped && hitPhoto)) {
+          e.preventDefault();
+          var on = !swapped;
+          Array.prototype.forEach.call(track.children, function (el) {
+            if (el.classList.contains("has-behind")) el.classList.toggle("is-swapped", on);
+          });
+          paintDetail(slides()[current]);
+          return;
+        }
+      }
       var idx = Array.prototype.indexOf.call(track.children, slide);
       if (slide.hasAttribute("data-clone") || !slide.classList.contains("is-active")) {
         e.preventDefault();

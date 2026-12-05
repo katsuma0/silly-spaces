@@ -204,11 +204,12 @@ def render(ev, i):
     desc = "&#10;".join(escape(t) for t in ev["paras"])
     tags = ",".join(ev.get("tags") or [])
     attr = f' data-tags="{escape(tags)}"' if tags else ""
+    lede = f"\n            <p>{escape(' '.join(ev['paras']))}</p>" if ev["paras"] else ""
     return f"""        <a class="slide{nophoto}" href="/events/{ev['slug']}.html" data-kind="past"{date}{attr} data-desc="{desc}">
           <div class="ph"><img src="{escape(cover)}" alt="" loading="lazy" decoding="async"></div>
           <div class="cap">
             <span class="kicker">Past</span>
-            <h3>{escape(ev['title'])}</h3>{tag_pills(ev.get("tags") or [], past=True)}
+            <h3>{escape(ev['title'])}</h3>{lede}{tag_pills(ev.get("tags") or [], past=True)}
           </div>
         </a>"""
 
@@ -283,22 +284,36 @@ def carousel_items(events, upcoming):
         return (ev.get("date") or "0000-01-01", ev["slug"])
     items.sort(key=key)
     slides = []
+    seen_up = False
     for i, (kind, ev) in enumerate(items):
-        slides.append(render_upcoming(ev, i) if kind == "up" else render(ev, i))
+        if kind == "up":
+            slides.append(render_upcoming(ev, i, behind=not seen_up))
+            seen_up = True
+        else:
+            slides.append(render(ev, i))
     return slides
 
 
-def render_upcoming(ev, i):
+def render_upcoming(ev, i, behind=False):
     """One slide in the events carousel. A real date gets data-date, which is
-    what hides the slide once the day is over."""
+    what hides the slide once the day is over. The soonest one keeps the
+    later hangouts stacked behind it."""
     date = f' data-date="{ev["iso"]}"' if ev["iso"] else ""
     cover = ev["poster"] or "/assets/photos/blank.svg"
     nophoto = "" if ev["poster"] else " no-photos"
+    behind_cls = " has-behind" if behind else ""
     desc = "&#10;".join(escape(t) for t in ev["paras"])
     tags = ",".join(ev["tags"])
     lede = f"\n            <p>{escape(' '.join(ev['paras']))}</p>" if ev["paras"] else ""
-    return f"""        <article class="slide{nophoto}" data-kind="up"{date} data-desc="{desc}" data-tags="{escape(tags)}">
-          <div class="ph"><img src="{escape(cover)}" alt="" loading="lazy" decoding="async"></div>
+    if behind:
+        photo = f"""<div class="up-stack">
+            <div class="up-behind"><img src="/assets/coming-soon-elmo.png" alt="" loading="lazy" decoding="async"></div>
+            <div class="ph"><img src="{escape(cover)}" alt="" loading="lazy" decoding="async"></div>
+          </div>"""
+    else:
+        photo = f"""<div class="ph"><img src="{escape(cover)}" alt="" loading="lazy" decoding="async"></div>"""
+    return f"""        <article class="slide{nophoto}{behind_cls}" data-kind="up"{date} data-desc="{desc}" data-tags="{escape(tags)}">
+          {photo}
           <div class="cap">
             <span class="kicker">Upcoming</span>
             <h3>{escape(ev["title"])}</h3>{lede}{tag_pills(ev["tags"])}
