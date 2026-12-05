@@ -45,8 +45,9 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMenu(); });
   }
 
-  /* ---- Hero people: wait for the logo to settle, then fade in one by
-     one in a shuffled order (phone and desktop). ---- */
+  /* ---- Hero people: fade in one by one in a shuffled order as soon as each
+     picture has loaded. They used to wait for the logo film to finish, which
+     on a phone meant five seconds or more of empty page. ---- */
   var placing = /(?:\?|&)place=1(?:&|$)/.test(location.search);
   function revealPeople() {
     if (revealPeople.done) return;
@@ -63,14 +64,18 @@
       tmp = figs[i]; figs[i] = figs[j]; figs[j] = tmp;
     }
     figs.forEach(function (el, n) {
-      setTimeout(function () { el.classList.add("is-in"); }, 160 + n * 240 + Math.random() * 80);
+      var img = el.tagName === "IMG" ? el : el.querySelector("img");
+      function show() {
+        setTimeout(function () { el.classList.add("is-in"); }, 120 + n * 90 + Math.random() * 60);
+      }
+      if (!img || img.complete) show();
+      else {
+        img.addEventListener("load", show, { once: true });
+        img.addEventListener("error", show, { once: true });
+      }
     });
   }
-  if (reduce || placing || !document.querySelector(".hero .logo-anim")) {
-    revealPeople();
-  } else {
-    setTimeout(revealPeople, 5600);
-  }
+  revealPeople();
 
   /* ---- Filmed logo: play once, drop the black, and hold the settled
      mark once the last heartbeat has finished. ---- */
@@ -150,7 +155,6 @@
               video.playbackRate = 1;
               video.pause();
               draw();
-              if (mark.closest(".hero")) revealPeople();
               return;
             }
             video.playbackRate = Math.max(0.07, rate);
