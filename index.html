@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&display=optional">
-  <link rel="stylesheet" href="/css/style.css?v=087872d6">
+  <link rel="stylesheet" href="/css/style.css?v=ae5a02e1">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -84,7 +84,7 @@
         <canvas class="logo-canvas" aria-hidden="true"></canvas>
       </div>
       <h1><span class="blue">Silly</span> <span class="pink">Spaces</span></h1>
-      <p>Invisible strings made visible.</p>
+      <p>Do the silly thing.</p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="#join">Join Silly Spaces</a>
         <a class="btn btn-ghost" href="#events">See what's coming up</a>
@@ -101,14 +101,11 @@
       <img class="scene-fig-person" src="/assets/ss-kolbe.png" alt="" width="194" height="300" decoding="async">
     </a>
     <img class="scene-fig scene-fig-amari" src="/assets/ss-amari.png" alt="" width="153" height="317" decoding="async" aria-hidden="true">
-    <a class="scene-fig scene-fig-julie has-met has-thought" href="/events/2026-08-29-finger-painting.html?photo=0" aria-label="See the photo we took">
+    <a class="scene-fig scene-fig-julie has-met" href="/events/2026-08-29-finger-painting.html?photo=0" aria-label="See the photo we took">
       <img class="scene-fig-person" src="/assets/ss-julie.png" alt="" width="228" height="319" decoding="async">
-      <span class="fig-thought" aria-hidden="true">
-        <span class="thought-cloud">
-          <img src="/assets/ss-speech.png" alt="" width="437" height="320" decoding="async">
-          <span class="thought-cloud-text">Do the silly thing.</span>
-        </span>
-      </span>
+    </a>
+    <a class="scene-fig scene-fig-paintbrush has-met" href="/events/2026-08-29-finger-painting.html?photo=18" aria-label="See the photo we took">
+      <img class="scene-fig-person" src="/assets/ss-paintbrush.png?v=3" alt="" width="194" height="343" decoding="async">
     </a>
     <div class="wrap">
       <div class="section-head reveal">
@@ -191,7 +188,7 @@
       <div class="section-head reveal">
         <p class="eyebrow">Partners</p>
         <h2>In good company</h2>
-        <p>Good supports good.</p>
+        <p class="subtext">wabi sabi.</p>
       </div>
       <div class="partner-find reveal">
         <label class="partner-search" for="partner-q">
@@ -204,66 +201,85 @@
           <button type="button" class="tag" data-kind="person" aria-pressed="false">People</button>
         </div>
       </div>
-      <div class="partner-cols">
-        <p>Partners</p>
-        <p>What’s new with them</p>
-        <p>Satisfaction</p>
-      </div>
-      <ul class="partner-list reveal">
+      <div class="partner-stage reveal">
+      <ul class="partner-list">
         <!-- partners:start -->
         <li data-kind="place" data-q="CN Tower Places place place Edge Walk CN Tower The world s highest hands free walk 116 storeys above Toronto From 199 The Greatest Tower in the World H U M R P F E R F T C 290 Bremner Blvd Toronto ON M5V 3L9 https www cntower ca brave the edgewalk tower edgewalk skyline observation downtown heights walk view landmark">
-          <details class="partner">
-            <summary aria-label="CN Tower, S">
-              <span class="partner-row"><span class="partner-copy"><span class="partner-mark"><img class="partner-logo" src="/assets/partners/cntower.jpg" alt="" width="72" height="72" decoding="async"><span class="trust-on-logo" aria-hidden="true"><img src="/assets/trust-s.png" alt="" width="64" height="64"></span></span><h3>CN Tower<span class="plus"></span></h3></span>
-              <a class="partner-news" href="https://www.cntower.ca/brave-the-edgewalk" rel="noopener noreferrer" target="_blank"><strong>Edge Walk CN Tower</strong><span>The world’s highest hands-free walk. 116 storeys above Toronto. From $199.</span></a>
-              <span class="trust"><img src="/assets/trust-s.png" alt="" width="64" height="64"></span></span>
+          <details class="partner" name="partners">
+            <summary aria-label="CN Tower">
+              <span class="partner-mark"><img class="partner-logo" src="/assets/partners/cntower.jpg" alt="" width="80" height="80" decoding="async"></span>
             </summary>
-            <div class="answer partner-panel"><p><span class="partner-label">Event</span> <a href="/events/2026-07-09-humrpferftc.html">H.U.M.R.P.F.E.R.F.T.C.</a></p><p><span class="partner-label">Why</span> The Greatest Tower in the World</p></div>
+            <div class="answer partner-panel">
+              <div class="partner-more">
+                <h3>CN Tower</h3>
+                <button type="button" class="partner-more-btn" aria-expanded="false" aria-label="Event and why"><span class="plus" aria-hidden="true"></span></button>
+                <div class="partner-extra" hidden>
+                  <p><span class="partner-label">Event</span> <a href="/events/2026-07-09-humrpferftc.html">H.U.M.R.P.F.E.R.F.T.C.</a></p><p><span class="partner-label">Why</span> The Greatest Tower in the World</p>
+                </div>
+              </div>
+              <a class="partner-news" href="https://www.cntower.ca/brave-the-edgewalk" rel="noopener noreferrer" target="_blank"><strong>Edge Walk CN Tower</strong><span>The world’s highest hands-free walk. 116 storeys above Toronto. From $199.</span></a>
+            </div>
           </details>
         </li>
         <li data-kind="place" data-q="Biidaasige Park Places place place Lassonde Trail Nature Tour Saturdays at 12 and 2 Drop in free Meet at Old Fire Hall 30 beautiful park yumm F ing the Front 51 Commissioners St Toronto ON M5A 1A6 https lassondearttrail org events lat art nature tour nature trail park outdoors art waterfront tour trees port lands hike">
-          <details class="partner">
-            <summary aria-label="Biidaasige Park, good">
-              <span class="partner-row"><span class="partner-copy"><span class="partner-mark"><img class="partner-logo" src="/assets/partners/biidaasige.jpg?v=2" alt="" width="72" height="72" decoding="async"><span class="trust-on-logo" aria-hidden="true"><img src="/assets/trust-good.png" alt="" width="64" height="64"></span></span><h3>Biidaasige Park<span class="plus"></span></h3></span>
-              <a class="partner-news" href="https://lassondearttrail.org/events/lat-art-nature-tour/" rel="noopener noreferrer" target="_blank"><strong>Lassonde Trail Nature Tour</strong><span>Saturdays at 12 and 2. Drop-in, free. Meet at Old Fire Hall 30.</span></a>
-              <span class="trust"><img src="/assets/trust-good.png" alt="" width="64" height="64"></span></span>
+          <details class="partner" name="partners">
+            <summary aria-label="Biidaasige Park">
+              <span class="partner-mark"><img class="partner-logo" src="/assets/partners/biidaasige.jpg?v=2" alt="" width="80" height="80" decoding="async"></span>
             </summary>
-            <div class="answer partner-panel"><p><span class="partner-label">Event</span> <a href="/events/2026-08-29-finger-painting.html">F&#x27;ing the Front</a></p><p><span class="partner-label">Why</span> beautiful park (yumm)</p></div>
+            <div class="answer partner-panel">
+              <div class="partner-more">
+                <h3>Biidaasige Park</h3>
+                <button type="button" class="partner-more-btn" aria-expanded="false" aria-label="Event and why"><span class="plus" aria-hidden="true"></span></button>
+                <div class="partner-extra" hidden>
+                  <p><span class="partner-label">Event</span> <a href="/events/2026-08-29-finger-painting.html">F&#x27;ing the Front</a></p><p><span class="partner-label">Why</span> beautiful park (yumm)</p>
+                </div>
+              </div>
+              <a class="partner-news" href="https://lassondearttrail.org/events/lat-art-nature-tour/" rel="noopener noreferrer" target="_blank"><strong>Lassonde Trail Nature Tour</strong><span>Saturdays at 12 and 2. Drop-in, free. Meet at Old Fire Hall 30.</span></a>
+            </div>
           </details>
         </li>
         <li data-kind="business" data-q="TTC Businesses business business PRESTO Day Pass Unlimited TTC for a calendar day 13 50 at any station only one sideye by rush hour patrons Train A Boarddd Kennedy Station 2455 Eglinton Ave E Toronto ON https www ttc ca en Fares and passes transit train subway bus streetcar fare presto pass station commute rush hour">
-          <details class="partner">
-            <summary aria-label="TTC, good">
-              <span class="partner-row"><span class="partner-copy"><span class="partner-mark"><img class="partner-logo" src="/assets/partners/ttc.png?v=2" alt="" width="72" height="72" decoding="async"><span class="trust-on-logo" aria-hidden="true"><img src="/assets/trust-good.png" alt="" width="64" height="64"></span></span><h3>TTC<span class="plus"></span></h3></span>
-              <a class="partner-news" href="https://www.ttc.ca/en/Fares-and-passes" rel="noopener noreferrer" target="_blank"><strong>PRESTO Day Pass</strong><span>Unlimited TTC for a calendar day. $13.50 at any station.</span></a>
-              <span class="trust"><img src="/assets/trust-good.png" alt="" width="64" height="64"></span></span>
+          <details class="partner" name="partners">
+            <summary aria-label="TTC">
+              <span class="partner-mark"><img class="partner-logo" src="/assets/partners/ttc.png?v=2" alt="" width="80" height="80" decoding="async"></span>
             </summary>
-            <div class="answer partner-panel"><p><span class="partner-label">Event</span> <a href="/events/2026-06-27-train-aboard.html">Train A’Boarddd</a></p><p><span class="partner-label">Why</span> only one sideye by rush-hour patrons</p></div>
+            <div class="answer partner-panel">
+              <div class="partner-more">
+                <h3>TTC</h3>
+                <button type="button" class="partner-more-btn" aria-expanded="false" aria-label="Event and why"><span class="plus" aria-hidden="true"></span></button>
+                <div class="partner-extra" hidden>
+                  <p><span class="partner-label">Event</span> <a href="/events/2026-06-27-train-aboard.html">Train A’Boarddd</a></p><p><span class="partner-label">Why</span> only one sideye by rush-hour patrons</p>
+                </div>
+              </div>
+              <a class="partner-news" href="https://www.ttc.ca/en/Fares-and-passes" rel="noopener noreferrer" target="_blank"><strong>PRESTO Day Pass</strong><span>Unlimited TTC for a calendar day. $13.50 at any station.</span></a>
+            </div>
           </details>
         </li>
         <li data-kind="place" data-q="Nathan Philips Square Places place place Cavalcade of Lights The square lights up Nov 28 Free skating through the season a fun dirty Footy in Da City 100 Queen St W Toronto ON M5H 2N2 https www toronto ca explore enjoy festivals events cavalcade of lights lights skating ice rink downtown city hall square festival volleyball christmas">
-          <details class="partner">
-            <summary aria-label="Nathan Philips Square, okay">
-              <span class="partner-row"><span class="partner-copy"><span class="partner-mark"><img class="partner-logo" src="/assets/partners/nathan.jpg?v=2" alt="" width="72" height="72" decoding="async"><span class="trust-on-logo" aria-hidden="true"><img src="/assets/trust-mid.png" alt="" width="64" height="64"></span></span><h3>Nathan Philips Square<span class="plus"></span></h3></span>
-              <a class="partner-news" href="https://www.toronto.ca/explore-enjoy/festivals-events/cavalcade-of-lights/" rel="noopener noreferrer" target="_blank"><strong>Cavalcade of Lights</strong><span>The square lights up Nov 28. Free skating through the season.</span></a>
-              <span class="trust"><img src="/assets/trust-mid.png" alt="" width="64" height="64"></span></span>
+          <details class="partner" name="partners">
+            <summary aria-label="Nathan Philips Square">
+              <span class="partner-mark"><img class="partner-logo" src="/assets/partners/nathan.jpg?v=2" alt="" width="80" height="80" decoding="async"></span>
             </summary>
-            <div class="answer partner-panel"><p><span class="partner-label">Event</span> <a href="/events/2026-08-04-footy.html">Footy in Da City</a></p><p><span class="partner-label">Why</span> a fun dirty</p></div>
+            <div class="answer partner-panel">
+              <div class="partner-more">
+                <h3>Nathan Philips Square</h3>
+                <button type="button" class="partner-more-btn" aria-expanded="false" aria-label="Event and why"><span class="plus" aria-hidden="true"></span></button>
+                <div class="partner-extra" hidden>
+                  <p><span class="partner-label">Event</span> <a href="/events/2026-08-04-footy.html">Footy in Da City</a></p><p><span class="partner-label">Why</span> a fun dirty</p>
+                </div>
+              </div>
+              <a class="partner-news" href="https://www.toronto.ca/explore-enjoy/festivals-events/cavalcade-of-lights/" rel="noopener noreferrer" target="_blank"><strong>Cavalcade of Lights</strong><span>The square lights up Nov 28. Free skating through the season.</span></a>
+            </div>
           </details>
         </li>
         <!-- partners:end -->
+        <li class="partner-ghost" aria-hidden="true"><span class="partner-mark partner-mark-empty"></span></li>
+        <li class="partner-ghost" aria-hidden="true"><span class="partner-mark partner-mark-empty"></span></li>
+        <li class="partner-ghost" aria-hidden="true"><span class="partner-mark partner-mark-empty"></span></li>
+        <li class="partner-ghost" aria-hidden="true"><span class="partner-mark partner-mark-empty"></span></li>
+        <li class="partner-ghost" aria-hidden="true"><span class="partner-mark partner-mark-empty"></span></li>
+        <li class="partner-ghost" aria-hidden="true"><span class="partner-mark partner-mark-empty"></span></li>
       </ul>
-      <div class="partner-ghosts" aria-hidden="true">
-        <div class="partner-ghost">
-          <span class="partner-copy"><span class="partner-logo"></span><span class="partner-skel skel-name"></span></span>
-          <span class="partner-news-skel"><span class="partner-skel skel-news"></span><span class="partner-skel skel-line"></span></span>
-          <span class="partner-skel skel-face"></span>
-        </div>
-        <div class="partner-ghost">
-          <span class="partner-copy"><span class="partner-logo"></span><span class="partner-skel skel-name"></span></span>
-          <span class="partner-news-skel"><span class="partner-skel skel-news"></span><span class="partner-skel skel-line"></span></span>
-          <span class="partner-skel skel-face"></span>
-        </div>
       </div>
       <p class="partner-none" hidden>Nothing matches.</p>
     </div>
@@ -282,9 +298,6 @@
       <p class="join-now" aria-live="polite">Form</p>
       <div class="join-pager" aria-hidden="true"><span class="is-on"></span><span></span></div>
       <div class="join-rail">
-      <a class="scene-fig scene-fig-paintbrush has-met" href="/events/2026-08-29-finger-painting.html?photo=18" aria-label="See the photo we took">
-        <img class="scene-fig-person" src="/assets/ss-paintbrush.png?v=3" alt="" width="194" height="343" decoding="async">
-      </a>
       <div class="join-viewport" id="join-viewport">
         <div class="join-track">
         <div class="join-panel" id="join-panel-form">
@@ -329,8 +342,8 @@
         </div>
         <div class="field is-silly">
           <p class="silly-kicker">Silly question of the month</p>
-          <label for="join-snow">How do you feel about snow?</label>
-          <textarea id="join-snow" name="entry.839337160" required rows="3" enterkeyhint="next" placeholder="Honestly…"></textarea>
+          <label for="join-snow">What type of percipitation would you make reality?</label>
+          <textarea id="join-snow" name="entry.839337160" required rows="3" enterkeyhint="next" placeholder="E.g. Raining Meatballs ..."></textarea>
         </div>
         <div class="field">
           <label for="join-meet">Where did we meet?</label>
@@ -442,6 +455,6 @@
   </dialog>
 </footer>
 
-<script src="/js/main.js?v=6aba75e0"></script>
+<script src="/js/main.js?v=961adf89"></script>
 </body>
 </html>

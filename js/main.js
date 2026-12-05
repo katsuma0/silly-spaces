@@ -271,7 +271,7 @@
     var sizeMode = false;
     var hud = document.createElement("div");
     hud.className = "place-hud";
-    hud.innerHTML = "<p>Drag a person, a bubble, the words, or a join arrow.</p><button type=\"button\" class=\"btn btn-ghost place-rotate\" aria-pressed=\"false\">Rotate</button><button type=\"button\" class=\"btn btn-ghost place-size\" aria-pressed=\"false\">Size</button><button type=\"button\" class=\"btn btn-ghost place-copy\">Copy CSS</button><pre></pre>";
+    hud.innerHTML = "<p>Drag a person or a join arrow.</p><button type=\"button\" class=\"btn btn-ghost place-rotate\" aria-pressed=\"false\">Rotate</button><button type=\"button\" class=\"btn btn-ghost place-size\" aria-pressed=\"false\">Size</button><button type=\"button\" class=\"btn btn-ghost place-copy\">Copy CSS</button><pre></pre>";
     document.body.appendChild(hud);
     var pre = hud.querySelector("pre");
     var copyBtn = hud.querySelector(".place-copy");
@@ -424,74 +424,6 @@
       });
     });
   }
-
-  /* ---- Hangouts people speak once they scroll into view. ---- */
-  (function () {
-    if (placing) return;
-    var figs = document.querySelectorAll("#events .scene-fig.has-thought");
-    Array.prototype.forEach.call(figs, function (fig) {
-      var thought = fig.querySelector(".fig-thought");
-      if (!thought) return;
-      var shown = false;
-      var speakTimer = 0;
-      function viewport() {
-        var vv = window.visualViewport;
-        return {
-          w: (vv && vv.width) || window.innerWidth || 0,
-          h: (vv && vv.height) || window.innerHeight || 0
-        };
-      }
-      function overlap() {
-        var r = fig.getBoundingClientRect();
-        var v = viewport();
-        return {
-          w: Math.min(r.right, v.w) - Math.max(r.left, 0),
-          h: Math.min(r.bottom, v.h) - Math.max(r.top, 0)
-        };
-      }
-      function inView() {
-        var o = overlap();
-        return o.w >= 48 && o.h >= 80;
-      }
-      function speak() {
-        speakTimer = 0;
-        if (shown || !inView()) return;
-        shown = true;
-        fig.classList.add("is-in");
-        thought.classList.remove("is-on");
-        void thought.offsetWidth;
-        thought.classList.add("is-on");
-      }
-      function maybeSpeak() {
-        if (shown) return;
-        if (!inView()) {
-          if (speakTimer) { clearTimeout(speakTimer); speakTimer = 0; }
-          return;
-        }
-        if (speakTimer) return;
-        speakTimer = setTimeout(speak, reduce ? 0 : 80);
-      }
-      window.addEventListener("scroll", maybeSpeak, { passive: true });
-      document.addEventListener("scroll", maybeSpeak, { passive: true, capture: true });
-      window.addEventListener("resize", maybeSpeak);
-      window.addEventListener("hashchange", maybeSpeak);
-      if (window.visualViewport) {
-        window.visualViewport.addEventListener("resize", maybeSpeak);
-        window.visualViewport.addEventListener("scroll", maybeSpeak);
-      }
-      if ("IntersectionObserver" in window) {
-        new IntersectionObserver(function (entries) {
-          var i;
-          for (i = 0; i < entries.length; i++) {
-            if (entries[i].isIntersecting) { maybeSpeak(); return; }
-          }
-          maybeSpeak();
-        }, { threshold: [0, 0.15, 0.35, 0.6, 1] }).observe(fig);
-      }
-      maybeSpeak();
-      setInterval(maybeSpeak, 200);
-    });
-  })();
 
   /* ---- Hero logo: the two letters ease apart a touch as the hero
      scrolls out of view. --p is 0 at the top and 1 once the hero is gone. ---- */
@@ -662,9 +594,9 @@
     });
   })();
 
-  /* ---- Paintbrush man fades in with the other people once Join is in view. ---- */
+  /* ---- Paintbrush man fades in with the other Hangouts people. ---- */
   (function () {
-    var el = document.querySelector("#join .scene-fig-paintbrush");
+    var el = document.querySelector("#events .scene-fig-paintbrush");
     if (!el) return;
     if (reduce || placing) {
       el.classList.add("is-in");
@@ -719,18 +651,17 @@
     });
   }
 
-  /* ---- Partners: search box plus Places / Businesses / People labels ---- */
+  /* ---- Partners: search, kind chips, one open logo at a time ---- */
   (function () {
     var box = document.getElementById("partners");
     if (!box) return;
     var q = document.getElementById("partner-q");
     var list = box.querySelector(".partner-list");
     var none = box.querySelector(".partner-none");
-    var ghosts = box.querySelector(".partner-ghosts");
     var chips = box.querySelectorAll(".partner-kinds [data-kind]");
     if (!q || !list) return;
-    var items = list.querySelectorAll(":scope > li");
-    var TOP = 3;
+    var items = list.querySelectorAll(":scope > li:not(.partner-ghost)");
+    var details = list.querySelectorAll(":scope > li > details.partner");
 
     function fold(s) {
       return (s || "").toLowerCase()
@@ -740,13 +671,33 @@
         .trim();
     }
 
+    function sizeOpen() {
+      var panel = list.querySelector(":scope > li > details.partner[open] .partner-panel");
+      if (panel) list.style.setProperty("--open-h", Math.ceil(panel.getBoundingClientRect().height) + "px");
+      else list.style.removeProperty("--open-h");
+    }
+    var ro = typeof ResizeObserver === "function" ? new ResizeObserver(sizeOpen) : null;
+    function watchPanel() {
+      if (ro) ro.disconnect();
+      var panel = list.querySelector(":scope > li > details.partner[open] .partner-panel");
+      if (ro && panel) ro.observe(panel);
+      sizeOpen();
+      requestAnimationFrame(sizeOpen);
+    }
+
+    function bringToFront(li) {
+      if (!li || li.hidden) return;
+      var first = list.querySelector(":scope > li:not(.partner-ghost)");
+      if (!first || first === li) return;
+      list.insertBefore(li, first);
+    }
+
     function apply() {
       var query = fold(q.value).split(" ").filter(Boolean);
       var kinds = [];
       chips.forEach(function (c) {
         if (c.getAttribute("aria-pressed") === "true") kinds.push(c.getAttribute("data-kind"));
       });
-      var filtering = query.length > 0 || kinds.length > 0;
       var shown = 0;
       items.forEach(function (li) {
         var kind = li.getAttribute("data-kind") || "";
@@ -755,20 +706,55 @@
         var okQ = !query.length || query.every(function (w) { return hay.indexOf(w) !== -1; });
         var on = okKind && okQ;
         li.hidden = !on;
-        li.classList.remove("is-faded");
-        if (on) {
-          shown += 1;
-          if (!filtering && shown > TOP) li.classList.add("is-faded");
+        if (on) shown += 1;
+        else {
+          var d = li.querySelector("details");
+          if (d) d.open = false;
         }
       });
-      var cap = !filtering && shown > TOP;
       list.classList.toggle("is-empty", shown === 0);
-      list.classList.toggle("is-capped", cap);
-      list.style.maxHeight = "";
-      if (ghosts) ghosts.hidden = cap;
       if (none) none.hidden = shown !== 0;
+      watchPanel();
     }
 
+    function foldMore(more, on) {
+      if (!more) return;
+      var btn = more.querySelector(".partner-more-btn");
+      var extra = more.querySelector(".partner-extra");
+      more.classList.toggle("is-open", !!on);
+      if (btn) btn.setAttribute("aria-expanded", on ? "true" : "false");
+      if (extra) extra.hidden = !on;
+    }
+
+    details.forEach(function (d) {
+      var more = d.querySelector(".partner-more");
+      var panel = d.querySelector(".partner-panel");
+      var moreBtn = more && more.querySelector(".partner-more-btn");
+      if (panel) {
+        panel.addEventListener("click", function (e) { e.stopPropagation(); });
+      }
+      if (moreBtn) {
+        moreBtn.addEventListener("click", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          foldMore(more, !more.classList.contains("is-open"));
+          watchPanel();
+        });
+      }
+      d.addEventListener("toggle", function () {
+        if (d.open) {
+          details.forEach(function (other) {
+            if (other !== d) other.open = false;
+          });
+          bringToFront(d.closest("li"));
+        } else {
+          foldMore(more, false);
+        }
+        watchPanel();
+      });
+    });
+
+    window.addEventListener("resize", watchPanel);
     q.addEventListener("input", apply);
     chips.forEach(function (c) {
       c.addEventListener("click", function () {
@@ -781,7 +767,7 @@
   })();
 
   /* ---- FAQ: animate open and close instead of snapping ---- */
-  document.querySelectorAll(".faq details, .partner-list details").forEach(function (d) {
+  document.querySelectorAll(".faq details").forEach(function (d) {
     var summary = d.querySelector("summary");
     var answer = d.querySelector(".answer");
     if (!summary || !answer || reduce) return;
