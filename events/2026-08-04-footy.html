@@ -9,8 +9,7 @@
   <meta name="twitter:title" content="Footy in Da City · Silly Spaces">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f6f3ed">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Silly Spaces">
   <meta property="og:description" content="Invisible strings made visible.">
@@ -23,14 +22,10 @@
   <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
   <link rel="icon" href="/assets/icon-512.png" type="image/png" sizes="512x512">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-  <script>
-    // Apply the saved theme before first paint so the page never flashes white in dark mode.
-    try { var t = localStorage.getItem("ss-theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}
-  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&display=optional">
-  <link rel="stylesheet" href="/css/style.css?v=ae5a02e1">
+  <link rel="stylesheet" href="/css/style.css?v=398d8f13">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -40,14 +35,13 @@
     <a class="brand" href="/" aria-label="Silly Spaces home"><img src="/assets/logo.svg" alt="" width="30" height="25" decoding="async"> Silly Spaces</a>
     <ul class="nav-links" id="nav-links">
       <li><a href="/#events">Our Silly Spaces</a></li>
-      <li><a href="/#partners">Partners</a></li>
       <li><a href="/#join">Join</a></li>
+      <li><a href="/#partners">Partners</a></li>
       <li><a href="/#faq">FAQ</a></li>
       <li><a href="/#bounty">Bounty Board</a></li>
       <li><a href="/about.html">About</a></li>
       <li class="nav-theme">
-        <button class="theme-toggle" type="button" aria-label="Switch to dark mode">
-          <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <button class="theme-toggle" type="button" aria-label="Shine">
           <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
         </button>
       </li>
@@ -93,21 +87,6 @@
 </main>
 
 <footer class="socials" id="contact">
-    <div class="bounty-pins" id="bounty">
-        <!-- bounties:start -->
-        <article class="bounty" style="--x:6%;--y:5%;--tilt:-3.8deg">
-          <button type="button" class="bounty-flier" data-src="/assets/bounties/five-quebecois/poster.jpg" data-mail="mailto:sillyspacesww@gmail.com?subject=Bounty%3A%20Five%20Quebecois&body=I%20can%20help%20and%20now%20you%20owe%20me%20a%20reasonable%20favour%20%3A%29%0A%0ABounty%3A%20Five%20Quebecois" aria-label="Open bounty: Five Quebecois">
-            <span class="pin" aria-hidden="true"></span>
-            <img src="/assets/bounties/five-quebecois/poster.jpg" alt="Five Quebecois — that play volleyball and live near the ON/QC border">
-          </button>
-        </article>
-        <!-- bounties:end -->
-        <article class="bounty bounty-blank" style="--x:82%;--y:7%;--tilt:3.4deg;--w:108px" aria-hidden="true"><div class="sheet"><span class="pin"></span></div></article>
-        <article class="bounty bounty-blank" style="--x:91%;--y:56%;--tilt:-2.6deg;--w:90px" aria-hidden="true"><div class="sheet"><span class="pin"></span></div></article>
-        <article class="bounty bounty-blank" style="--x:78%;--y:78%;--tilt:2.1deg;--w:114px" aria-hidden="true"><div class="sheet"><span class="pin"></span></div></article>
-        <article class="bounty bounty-blank" style="--x:6%;--y:78%;--tilt:-3.1deg;--w:100px" aria-hidden="true"><div class="sheet"><span class="pin"></span></div></article>
-        <article class="bounty bounty-blank" style="--x:68%;--y:5%;--tilt:1.6deg;--w:92px" aria-hidden="true"><div class="sheet"><span class="pin"></span></div></article>
-    </div>
   <div class="wrap">
     <div class="section-head reveal">
       <p class="eyebrow">Socials</p>
@@ -132,11 +111,26 @@
       </a>
     </div>
     <div class="footer">
+      <div class="bounty-pins" id="bounty">
+        <!-- bounties:start -->
+        <article class="bounty" style="--x:6%;--y:5%;--tilt:-3.8deg">
+          <button type="button" class="bounty-flier" data-src="/assets/bounties/five-quebecois/poster.jpg" data-mail="mailto:sillyspacesww@gmail.com?subject=Bounty%3A%20Five%20Quebecois&body=I%20can%20help%20and%20now%20you%20owe%20me%20a%20reasonable%20favour%20%3A%29%0A%0ABounty%3A%20Five%20Quebecois" aria-label="Open bounty: Five Quebecois">
+            <span class="pin" aria-hidden="true"></span>
+            <img src="/assets/bounties/five-quebecois/poster.jpg" alt="Five Quebecois — that play volleyball and live near the ON/QC border">
+          </button>
+        </article>
+        <!-- bounties:end -->
+        <article class="bounty bounty-blank" style="--tilt:3.4deg;--w:108px" aria-hidden="true"><div class="sheet"><span class="pin"></span></div></article>
+        <article class="bounty bounty-blank" style="--tilt:-2.6deg;--w:90px" aria-hidden="true"><div class="sheet"><span class="pin"></span></div></article>
+        <article class="bounty bounty-blank" style="--tilt:2.1deg;--w:114px" aria-hidden="true"><div class="sheet"><span class="pin"></span></div></article>
+        <article class="bounty bounty-blank" style="--tilt:-3.1deg;--w:100px" aria-hidden="true"><div class="sheet"><span class="pin"></span></div></article>
+        <article class="bounty bounty-blank" style="--tilt:1.6deg;--w:92px" aria-hidden="true"><div class="sheet"><span class="pin"></span></div></article>
+      </div>
       <span>&copy; 2026 Silly Spaces</span>
       <ul>
         <li><a href="/#events">Our Silly Spaces</a></li>
-        <li><a href="/#partners">Partners</a></li>
         <li><a href="/#join">Join</a></li>
+        <li><a href="/#partners">Partners</a></li>
         <li><a href="/#faq">FAQ</a></li>
         <li><a href="/#bounty">Bounty Board</a></li>
         <li><a href="/about.html">About</a></li>
@@ -153,6 +147,6 @@
   </dialog>
 </footer>
 
-<script src="/js/main.js?v=961adf89"></script>
+<script src="/js/main.js?v=5382c45b"></script>
 </body>
 </html>
