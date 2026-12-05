@@ -97,6 +97,8 @@
       video.playsInline = true;
       // letters spring widest near the start; this crop keeps that and the rest
       var crop = { x: 280, y: 140, w: 1360, h: 800 };
+      // brightest channel of the settled blue and pink, and the video's noise floor
+      var KEY_FULL = 236, KEY_LOW = 18;
       function size() {
         var rect = mark.getBoundingClientRect();
         var dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -114,13 +116,20 @@
         var img = ctx.getImageData(0, 0, canvas.width, canvas.height);
         var d = img.data;
         var lit = 0;
+        // The film is the logo on black, so every edge and trail pixel is part
+        // logo, part black. Turn the black share into transparency and lift the
+        // colour back up, so edges and trails stay blue and pink on the light
+        // page instead of showing a dark outline.
         for (var i = 0; i < d.length; i += 4) {
           var m = Math.max(d[i], d[i + 1], d[i + 2]);
-          if (m < 22) d[i + 3] = 0;
-          else {
-            if (m < 56) d[i + 3] = Math.round((m - 22) / 34 * 255);
-            lit++;
-          }
+          if (m <= KEY_LOW) { d[i + 3] = 0; continue; }
+          lit++;
+          if (m >= KEY_FULL) continue;
+          var k = KEY_FULL / m;
+          d[i] = Math.min(255, d[i] * k);
+          d[i + 1] = Math.min(255, d[i + 1] * k);
+          d[i + 2] = Math.min(255, d[i + 2] * k);
+          d[i + 3] = Math.round((m - KEY_LOW) / (KEY_FULL - KEY_LOW) * 255);
         }
         ctx.putImageData(img, 0, 0);
         if (lit > 40) mark.classList.add("is-video");
