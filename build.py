@@ -424,8 +424,6 @@ def trust_face(raw):
 
 
 def render_partner(p, events, upcoming):
-    face, rating = trust_face(p["score"])
-    label = f"{p['name']}, {rating}"
     kind = p.get("kind") or ""
     hay = " ".join(bit for bit in [
         p["name"], KIND_SEARCH.get(kind, kind), kind,
@@ -453,32 +451,40 @@ def render_partner(p, events, upcoming):
             )
         else:
             ad = f'<span class="partner-news">{body}</span>'
-    panel_html = f'            <div class="answer partner-panel">{panel}</div>\n' if panel else ""
-    mark = ""
-    if p.get("logo"):
-        mark = (
-            f'<span class="partner-mark">'
-            f'<img class="partner-logo" src="{escape(p["logo"])}" alt="" '
-            f'width="72" height="72" decoding="async">'
-            f'<span class="trust-on-logo" aria-hidden="true">'
-            f'<img src="/assets/trust-{face}.png" alt="" width="64" height="64">'
-            f'</span>'
-            f'</span>'
+    mark = (
+        f'<span class="partner-mark">'
+        f'<img class="partner-logo" src="{escape(p["logo"])}" alt="" '
+        f'width="80" height="80" decoding="async">'
+        f'</span>'
+        if p.get("logo") else
+        f'<span class="partner-mark partner-mark-empty" aria-hidden="true"></span>'
+        f'<span class="sr">{escape(p["name"])}</span>'
+    )
+    if panel:
+        body = (
+            '              <div class="partner-more">\n'
+            f'                <h3>{escape(p["name"])}</h3>\n'
+            '                <button type="button" class="partner-more-btn" aria-expanded="false" aria-label="Event and why"><span class="plus" aria-hidden="true"></span></button>\n'
+            '                <div class="partner-extra" hidden>\n'
+            f'                  {panel}\n'
+            '                </div>\n'
+            '              </div>\n'
         )
-    ad_html = f'\n              {ad}' if ad else ""
+    else:
+        body = f'              <h3>{escape(p["name"])}</h3>\n'
+    if ad:
+        body += f'              {ad}\n'
     kind_attr = f' data-kind="{escape(kind)}"' if kind else ""
     q_attr = f' data-q="{escape(hay)}"' if hay else ""
     return (
         f'        <li{kind_attr}{q_attr}>\n'
-        f'          <details class="partner">\n'
-        f'            <summary aria-label="{escape(label)}">\n'
-        f'              <span class="partner-row">'
-        f'<span class="partner-copy">{mark}<h3>{escape(p["name"])}<span class="plus"></span></h3></span>'
-        f'{ad_html}\n'
-        f'              <span class="trust"><img src="/assets/trust-{face}.png" alt="" width="64" height="64"></span>'
-        f'</span>\n'
+        f'          <details class="partner" name="partners">\n'
+        f'            <summary aria-label="{escape(p["name"])}">\n'
+        f'              {mark}\n'
         f'            </summary>\n'
-        f'{panel_html}'
+        f'            <div class="answer partner-panel">\n'
+        f'{body}'
+        f'            </div>\n'
         f'          </details>\n'
         f'        </li>'
     )
