@@ -1105,7 +1105,7 @@ html.is-placing .scene-fig.is-dragging { cursor: grabbing; opacity: 1; z-index: 
   max-width: none;
 }
 .carousel { --slide-w: min(400px, 48vw); position: relative; width: 100%; max-width: none; margin: 0; }
-.car-viewport { overflow: hidden; touch-action: pan-y; padding: 8px 0 56px; }
+.car-viewport { overflow: hidden; touch-action: pan-y; padding: 8px 0 28px; }
 .car-track { position: relative; display: flex; align-items: center; gap: 32px; transition: transform 0.7s var(--ease); will-change: transform; }
 .car-track.is-jump { transition: none; }
 .car-track.is-jump .slide,
@@ -1161,7 +1161,7 @@ html.is-placing .scene-fig.is-dragging { cursor: grabbing; opacity: 1; z-index: 
   transition: box-shadow 0.7s var(--ease), transform 0.7s var(--ease);
 }
 .slide.has-behind.is-active .up-behind {
-  transform: translateY(34px) scale(0.88);
+  transform: translateY(16px) scale(0.97);
   transform-origin: center bottom;
   cursor: pointer;
 }
@@ -1179,7 +1179,7 @@ html.is-placing .scene-fig.is-dragging { cursor: grabbing; opacity: 1; z-index: 
 }
 .slide.has-behind.is-swapped .ph { z-index: 0; }
 .slide.has-behind.is-swapped.is-active .ph {
-  transform: translateY(34px) scale(0.88);
+  transform: translateY(16px) scale(0.97);
   transform-origin: center bottom;
   cursor: pointer;
 }
