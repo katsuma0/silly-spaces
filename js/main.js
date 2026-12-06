@@ -5,51 +5,10 @@
   var root = document.documentElement;
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ---- Sun in the corner. A press just makes it shine. ---- */
+  /* ---- Always light. Clear any dark choice an older version of the site
+     saved, so nobody is stuck with it. ---- */
   try { localStorage.removeItem("ss-theme"); } catch (e) {}
   root.removeAttribute("data-theme");
-  var toggle = document.querySelector(".theme-toggle");
-  if (toggle) {
-    var shineTimer = 0;
-    toggle.addEventListener("click", function () {
-      toggle.classList.remove("is-shining");
-      void toggle.offsetWidth;
-      toggle.classList.add("is-shining");
-      clearTimeout(shineTimer);
-      shineTimer = setTimeout(function () { toggle.classList.remove("is-shining"); }, reduce ? 400 : 900);
-    });
-  }
-
-  /* ---- Connection Sphere: it lives on another site, so it can't see this
-     page's colours. Tell it in its address before it loads, and again if the
-     page ever switches between light and dark while it is open. ---- */
-  (function () {
-    var frame = document.querySelector('iframe[src^="https://sillyspaces-h.onrender.com"]');
-    if (!frame) return;
-    var origin = "https://sillyspaces-h.onrender.com";
-    var darkQ = window.matchMedia("(prefers-color-scheme: dark)");
-    function pageTheme() {
-      var set = root.getAttribute("data-theme");
-      if (set === "dark" || set === "light") return set;
-      var scheme = getComputedStyle(root).colorScheme || "";
-      // "light" alone (as now) means the page never goes dark
-      if (scheme.indexOf("dark") < 0) return "light";
-      if (scheme.indexOf("light") < 0) return "dark";
-      return darkQ.matches ? "dark" : "light";
-    }
-    var url = new URL(frame.getAttribute("src"));
-    url.searchParams.set("theme", pageTheme());
-    frame.setAttribute("src", url.toString());
-    var last = pageTheme();
-    function send() {
-      var t = pageTheme();
-      if (t === last) return;
-      last = t;
-      if (frame.contentWindow) frame.contentWindow.postMessage({ type: "ss-theme", theme: t }, origin);
-    }
-    if (darkQ.addEventListener) darkQ.addEventListener("change", send);
-    if (window.MutationObserver) new MutationObserver(send).observe(root, { attributes: true, attributeFilter: ["data-theme", "style", "class"] });
-  })();
 
   /* ---- Nav: hairline once you scroll, mobile menu ---- */
   var nav = document.querySelector(".nav");
@@ -86,8 +45,9 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMenu(); });
   }
 
-  /* ---- Hero people: wait for the logo to settle, then fade in one by
-     one in a shuffled order (phone and desktop). ---- */
+  /* ---- Hero people: fade in one by one in a shuffled order as soon as each
+     picture has loaded. They used to wait for the logo film to finish, which
+     on a phone meant five seconds or more of empty page. ---- */
   var placing = /(?:\?|&)place=1(?:&|$)/.test(location.search);
   function revealPeople() {
     if (revealPeople.done) return;
@@ -104,14 +64,18 @@
       tmp = figs[i]; figs[i] = figs[j]; figs[j] = tmp;
     }
     figs.forEach(function (el, n) {
-      setTimeout(function () { el.classList.add("is-in"); }, 160 + n * 240 + Math.random() * 80);
+      var img = el.tagName === "IMG" ? el : el.querySelector("img");
+      function show() {
+        setTimeout(function () { el.classList.add("is-in"); }, 120 + n * 90 + Math.random() * 60);
+      }
+      if (!img || img.complete) show();
+      else {
+        img.addEventListener("load", show, { once: true });
+        img.addEventListener("error", show, { once: true });
+      }
     });
   }
-  if (reduce || placing || !document.querySelector(".hero .logo-anim")) {
-    revealPeople();
-  } else {
-    setTimeout(revealPeople, 5600);
-  }
+  revealPeople();
 
   /* ---- Filmed logo: play once, drop the black, and hold the settled
      mark once the last heartbeat has finished. ---- */
@@ -138,6 +102,8 @@
       video.playsInline = true;
       // letters spring widest near the start; this crop keeps that and the rest
       var crop = { x: 280, y: 140, w: 1360, h: 800 };
+      // brightest channel of the settled blue and pink, and the video's noise floor
+      var KEY_FULL = 236, KEY_LOW = 18;
       function size() {
         var rect = mark.getBoundingClientRect();
         var dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -155,13 +121,20 @@
         var img = ctx.getImageData(0, 0, canvas.width, canvas.height);
         var d = img.data;
         var lit = 0;
+        // The film is the logo on black, so every edge and trail pixel is part
+        // logo, part black. Turn the black share into transparency and lift the
+        // colour back up, so edges and trails stay blue and pink on the light
+        // page instead of showing a dark outline.
         for (var i = 0; i < d.length; i += 4) {
           var m = Math.max(d[i], d[i + 1], d[i + 2]);
-          if (m < 22) d[i + 3] = 0;
-          else {
-            if (m < 56) d[i + 3] = Math.round((m - 22) / 34 * 255);
-            lit++;
-          }
+          if (m <= KEY_LOW) { d[i + 3] = 0; continue; }
+          lit++;
+          if (m >= KEY_FULL) continue;
+          var k = KEY_FULL / m;
+          d[i] = Math.min(255, d[i] * k);
+          d[i + 1] = Math.min(255, d[i + 1] * k);
+          d[i + 2] = Math.min(255, d[i + 2] * k);
+          d[i + 3] = Math.round((m - KEY_LOW) / (KEY_FULL - KEY_LOW) * 255);
         }
         ctx.putImageData(img, 0, 0);
         if (lit > 40) mark.classList.add("is-video");
@@ -182,7 +155,6 @@
               video.playbackRate = 1;
               video.pause();
               draw();
-              if (mark.closest(".hero")) revealPeople();
               return;
             }
             video.playbackRate = Math.max(0.07, rate);

@@ -87,28 +87,12 @@ a, button { touch-action: manipulation; }
 .nav-links li { display: flex; align-items: center; }
 .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--text); }
 
-.theme-toggle, .menu-btn {
+.menu-btn {
   width: 36px; height: 36px; border-radius: 50%; border: 0;
   background: transparent; cursor: pointer; display: grid; place-items: center; color: var(--muted);
   transition: background-color var(--mid) var(--ease), color var(--mid) var(--ease);
 }
-.theme-toggle:hover, .menu-btn:hover { background: var(--line); color: var(--text); }
-.theme-toggle svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.theme-toggle .moon { display: none; }
-.theme-toggle.is-shining {
-  color: #e2a31a;
-  background: radial-gradient(circle, rgba(255, 214, 120, 0.7), rgba(255, 214, 120, 0) 72%);
-}
-.theme-toggle.is-shining .sun { animation: sun-shine 0.9s var(--ease); }
-@keyframes sun-shine {
-  0% { transform: scale(1); filter: drop-shadow(0 0 0 transparent); }
-  40% { transform: scale(1.16); filter: drop-shadow(0 0 7px rgba(226, 163, 26, 0.9)); }
-  100% { transform: scale(1); filter: drop-shadow(0 0 0 transparent); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .theme-toggle.is-shining .sun { animation: none; }
-}
-
+.menu-btn:hover { background: var(--line); color: var(--text); }
 .menu-btn { display: none; margin-left: auto; flex-direction: column; justify-content: center; align-items: center; }
 .menu-btn span { display: block; width: 18px; height: 1.5px; background: currentColor; border-radius: 2px; transition: transform var(--mid) var(--ease), opacity 0.3s; }
 .menu-btn span + span { margin-top: 5px; }
@@ -1624,9 +1608,6 @@ html.is-placing .about-page .goal-progress-emblem .scene-fig-cake.is-dragging {
   .nav-links.open { transform: none; opacity: 1; pointer-events: auto; }
   .nav-links li { border-bottom: 1px solid var(--line); }
   .nav-links a { display: block; padding: 18px 0; font-size: 22px; font-family: var(--serif); color: var(--text); }
-  .nav-links li.nav-theme { border-bottom: 0; display: flex; justify-content: center; padding: 22px 0; }
-  .nav-links li.nav-theme .theme-toggle { width: 48px; height: 48px; border: 1px solid var(--line); color: var(--text); }
-  .nav-links li.nav-theme .theme-toggle svg { width: 22px; height: 22px; }
   .menu-btn { order: 3; margin-left: 0; }
   .brand { margin-right: auto; }
   body.menu-open { overflow: hidden; position: fixed; width: 100%; }
