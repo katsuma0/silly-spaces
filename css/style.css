@@ -1550,8 +1550,8 @@ html.is-placing .about-page .goal-progress-emblem .scene-fig-cake.is-dragging {
 /* ---------- Footer / socials ---------- */
 .socials { position: relative; overflow: visible; padding: clamp(72px, 10vw, 110px) 0 56px; border-top: 1px solid var(--line); }
 .socials .wrap { position: relative; z-index: 1; width: min(920px, calc(100% - 48px)); }
-/* Three socials plus a wider email tile, so the address stays on one line. */
-.social-grid { display: grid; grid-template-columns: repeat(3, minmax(160px, 1fr)) minmax(220px, 1.5fr); gap: 12px; }
+/* Instagram, email, YouTube. The email tile in the middle is wider so the address stays on one line. */
+.social-grid { display: grid; grid-template-columns: minmax(160px, 1fr) minmax(240px, 1.5fr) minmax(160px, 1fr); gap: 12px; }
 .social {
   display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-radius: 14px;
   background: var(--surface); border: 1px solid var(--line);
@@ -1662,13 +1662,17 @@ html.is-placing .about-page .goal-progress-emblem .scene-fig-cake.is-dragging {
   .gallery-item.no-photos .ph { aspect-ratio: 5 / 2; }
   .event-page .wrap { width: calc(100% - 36px); }
   .photo-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
-  /* phone: the three socials stand in a row, email gets the full width under them */
-  .social-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  /* phone: all three in one row, the email one a little wider for the address */
+  .social-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr); gap: 8px; }
   .social { flex-direction: column; text-align: center; gap: 8px; padding: 14px 6px 12px; min-width: 0; }
   .social span { font-size: 14px; min-width: 0; }
   .social small { font-size: 11px; overflow-wrap: anywhere; }
-  .social.mail { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 12px; padding: 14px; text-align: left; }
-  .social.mail small { font-size: 12px; }
+  .social.mail small { font-size: 10.5px; }
+}
+/* the narrowest phones: a touch smaller so no handle breaks mid-word */
+@media (max-width: 380px) {
+  .social { padding-left: 3px; padding-right: 3px; }
+  .social small, .social.mail small { font-size: 10px; }
   .bounty-flier { width: min(96px, 28vw); }
   .bounty-blank .sheet { width: min(var(--w, 88px), 24vw); }
   .bounty-pins { gap: 16px 12px; margin: 4px 0 6px; }
