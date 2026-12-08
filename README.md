@@ -25,7 +25,7 @@ Then open http://localhost:8000. Links use root-relative paths, so it needs a se
 1. Connect the join box to a Google Sheet. The steps are at the top of `sheet/Code.gs`. Do them signed in as sillyspacesww@gmail.com, because the emails come from whichever account runs the script: make a sheet, paste that file into its Apps Script, deploy it as a web app, and put the web app URL into the form's `action` in `index.html` in place of `PASTE_YOUR_ID`. Every submit then adds a row with the time, name, email, status and source, and sends the welcome email. Until that is done the form shows a note pointing people at Instagram.
 2. After any edit to `Code.gs`: Deploy, Manage deployments, Edit, Version: New version, Deploy. Without a new version the old code keeps running.
 3. Add past events as they happen, see below. The folders in `assets/photos/` are the real ones.
-4. The social handles in the footer of `index.html` and `about.html` point at `@silly.spaces` on Instagram and `@sillyspaces` on TikTok and YouTube. Change them there if they move.
+4. The social handles in the footer of `index.html` and `about.html` point at `@silly.spaces` on Instagram and `@sillyspaces` on YouTube. Change them there if they move.
 5. The email on every page is `sillyspacesww@gmail.com`, change it in `index.html`, `about.html`, `404.html`, `thanks.html` and `sheet/Code.gs` if it ever moves.
 
 ## Adding past event photos
