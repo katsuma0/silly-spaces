@@ -1668,11 +1668,6 @@ html.is-placing .about-page .goal-progress-emblem .scene-fig-cake.is-dragging {
   .social span { font-size: 14px; min-width: 0; }
   .social small { font-size: 11px; overflow-wrap: anywhere; }
   .social.mail small { font-size: 10.5px; }
-}
-/* the narrowest phones: a touch smaller so no handle breaks mid-word */
-@media (max-width: 380px) {
-  .social { padding-left: 3px; padding-right: 3px; }
-  .social small, .social.mail small { font-size: 10px; }
   .bounty-flier { width: min(96px, 28vw); }
   .bounty-blank .sheet { width: min(var(--w, 88px), 24vw); }
   .bounty-pins { gap: 16px 12px; margin: 4px 0 6px; }
@@ -1751,6 +1746,12 @@ html.is-placing .about-page .goal-progress-emblem .scene-fig-cake.is-dragging {
   .bounty-zoom-bar .btn,
   .bounty-zoom-bar .btn:hover,
   .bounty-zoom-bar .btn:active { width: min(360px, calc(100vw - 40px)); transform: none; }
+}
+
+/* the narrowest phones: a touch smaller so no social handle breaks mid-word */
+@media (max-width: 380px) {
+  .social { padding-left: 3px; padding-right: 3px; }
+  .social small, .social.mail small { font-size: 10px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
