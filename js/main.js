@@ -735,13 +735,6 @@
       requestAnimationFrame(sizeOpen);
     }
 
-    function bringToFront(li) {
-      if (!li || li.hidden) return;
-      var first = list.querySelector(":scope > li:not(.partner-ghost)");
-      if (!first || first === li) return;
-      list.insertBefore(li, first);
-    }
-
     function apply() {
       var query = fold(q.value).split(" ").filter(Boolean);
       var kinds = [];
@@ -796,7 +789,6 @@
           details.forEach(function (other) {
             if (other !== d) other.open = false;
           });
-          bringToFront(d.closest("li"));
         } else {
           foldMore(more, false);
         }

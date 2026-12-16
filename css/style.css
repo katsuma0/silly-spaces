@@ -166,14 +166,13 @@ a, button { touch-action: manipulation; }
 .back-link::before { content: "\2190 "; }
 .back-link:hover { color: var(--text); border-color: var(--text); }
 
-.btn:active { transform: scale(0.97); transition-duration: 0.12s; }
 
 /* Touch screens: no hover lifts that would stick after a tap, a short press instead */
 @media (hover: none) {
   .card:hover, .member:hover, .social:hover, .gallery-item:hover, .btn:hover, .car-nav:hover { transform: none; }
   .bounty-flier:hover { transform: rotate(var(--tilt, -2.4deg)); }
   .gallery-item:hover img, .photo:hover img { transform: none; }
-  .card:active, .member:active, .social:active, .gallery-item:active, .photo:active, .cal-item:active { transform: scale(0.985); transition-duration: 0.12s; }
+  .card:active, .member:active, .gallery-item:active, .photo:active { transform: scale(0.985); transition-duration: 0.12s; }
 }
 
 /* ---------- Sections ---------- */
@@ -1668,11 +1667,6 @@ html.is-placing .about-page .goal-progress-emblem .scene-fig-cake.is-dragging {
   .social span { font-size: 14px; min-width: 0; }
   .social small { font-size: 11px; overflow-wrap: anywhere; }
   .social.mail small { font-size: 10.5px; }
-}
-/* the narrowest phones: a touch smaller so no handle breaks mid-word */
-@media (max-width: 380px) {
-  .social { padding-left: 3px; padding-right: 3px; }
-  .social small, .social.mail small { font-size: 10px; }
   .bounty-flier { width: min(96px, 28vw); }
   .bounty-blank .sheet { width: min(var(--w, 88px), 24vw); }
   .bounty-pins { gap: 16px 12px; margin: 4px 0 6px; }
@@ -1753,10 +1747,38 @@ html.is-placing .about-page .goal-progress-emblem .scene-fig-cake.is-dragging {
   .bounty-zoom-bar .btn:active { width: min(360px, calc(100vw - 40px)); transform: none; }
 }
 
+/* the narrowest phones: a touch smaller so no social handle breaks mid-word */
+@media (max-width: 380px) {
+  .social { padding-left: 3px; padding-right: 3px; }
+  .social small, .social.mail small { font-size: 10px; }
+}
+
+/* Presses: a quick dip, then a small springy overshoot on release. This uses the
+   standalone scale property so it stacks on top of hover lifts, the flier tilt and
+   the pager dot's own transform instead of replacing them. */
+:root { --press-in: 0.09s ease-out; --press-out: 0.42s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.btn { transition: background-color var(--mid) var(--ease), color var(--mid) var(--ease), border-color var(--mid) var(--ease), transform var(--mid) var(--ease), scale var(--press, var(--press-out)); }
+.menu-btn { transition: background-color var(--mid) var(--ease), color var(--mid) var(--ease), scale var(--press, var(--press-out)); }
+.car-nav,
+.cal-nav { transition: border-color var(--mid) var(--ease), color var(--mid) var(--ease), scale var(--press, var(--press-out)); }
+.cal-toggle,
+.partner-more-btn { transition: color var(--mid) var(--ease), scale var(--press, var(--press-out)); }
+.cal-item { transition: background-color var(--mid) var(--ease), scale var(--press, var(--press-out)); }
+.social { transition: border-color var(--slow) var(--ease), background-color var(--slow) var(--ease), scale var(--press, var(--press-out)); }
+.partner > summary { transition: box-shadow var(--mid) var(--ease), transform var(--mid) var(--ease), scale var(--press, var(--press-out)); }
+.join-pager span { transition: opacity var(--mid) var(--ease), transform var(--mid) var(--ease), scale var(--press, var(--press-out)); }
+
+.btn:active, .menu-btn:active, .car-nav:active, .cal-nav:active, .cal-toggle:active,
+.partner-more-btn:active, .partner > summary:active, .join-pager span:active { --press: var(--press-in); scale: 0.94; }
+.social:active, .cal-item:active { --press: var(--press-in); scale: 0.97; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   .reveal { opacity: 1; transform: none; }
+  .btn:active, .menu-btn:active, .car-nav:active, .cal-nav:active, .cal-toggle:active,
+  .partner-more-btn:active, .partner > summary:active, .join-pager span:active,
+  .social:active, .cal-item:active { scale: none; }
   .scene-fig { opacity: 0.5; }
   #events .scene-fig,
   #join .scene-fig { opacity: 0.22; }
