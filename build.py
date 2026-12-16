@@ -613,12 +613,16 @@ def page_info(ev, upcoming):
     the title for upcoming events and up front in the description for both."""
     blurb = " ".join(ev["paras"])
     if upcoming:
-        when = ev["when"]
+        # ??/??/?? and ?:?? pm are placeholders in event.txt; out loud they are just TBD
+        known = lambda x: x if x and "?" not in x else ""
+        time = known(ev["time"])
         if ev["iso"]:
             d = datetime.date.fromisoformat(ev["iso"])
-            when = f"{DAYS[d.weekday()]}, {ev['when']}"
-        facts = ", ".join(x for x in [when + (f" at {ev['time']}" if ev["time"] else ""), ev["where"]] if x.strip())
-        stamp = " at ".join(x for x in [short_date(ev["iso"]) if ev["iso"] else ev["when"], ev["time"]] if x)
+            when, short = f"{DAYS[d.weekday()]}, {ev['when']}", short_date(ev["iso"])
+        else:
+            when = short = known(ev["when"]) or "Date TBD"
+        facts = ", ".join(x for x in [when + (f" at {time}" if time else ""), ev["where"]] if x.strip())
+        stamp = " at ".join(x for x in [short, time] if x)
         title = f"{ev['title']} · {stamp}" if stamp else f"{ev['title']} · Silly Spaces"
         image = ev["poster"]
         eyebrow = "Upcoming"
