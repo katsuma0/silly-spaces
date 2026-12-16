@@ -1295,6 +1295,11 @@ html.is-placing #events .events-stage { --fig-k: 1; }
 .photo:hover img { transform: scale(1.03); }
 .event-page .eyebrow { margin-bottom: 8px; }
 .event-page .empty { margin-top: 40px; }
+.event-page .event-facts { margin: -4px 0 18px; color: var(--muted); font-size: 16px; }
+.event-page .prose .actions { justify-content: flex-start; margin-top: 18px; }
+/* the poster is the only picture an upcoming event has, so it gets room but stays phone sized */
+.event-poster { margin: 40px 0 0; width: min(420px, 100%); }
+.event-poster img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); }
 /* Share button: looks like the text links around it, but it is a button
    because on phones it opens the system share sheet, not a page. */
 .share-btn {

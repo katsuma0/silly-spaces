@@ -312,13 +312,13 @@ def render_upcoming(ev, i, behind=False):
           </div>"""
     else:
         photo = f"""<div class="ph"><img src="{escape(cover)}" alt="" loading="lazy" decoding="async"></div>"""
-    return f"""        <article class="slide{nophoto}{behind_cls}" data-kind="up"{date} data-desc="{desc}" data-tags="{escape(tags)}">
+    return f"""        <a class="slide{nophoto}{behind_cls}" href="/events/{ev['slug']}.html" data-kind="up"{date} data-desc="{desc}" data-tags="{escape(tags)}">
           {photo}
           <div class="cap">
             <span class="kicker">Upcoming</span>
             <h3>{escape(ev["title"])}</h3>{lede}{tag_pills(ev["tags"])}
           </div>
-        </article>"""
+        </a>"""
 
 
 
@@ -583,30 +583,89 @@ def page_shell(html):
     head = html[html.index("<head>"):html.index("</head>")]
     # the stylesheet, fonts, icons, and share tags, minus page-specific title, description, canonical
     head_lines = [l for l in head.splitlines()[1:]
-                  if not any(k in l for k in ("<title>", 'name="description"', 'rel="canonical"', "og:title", "og:url", "twitter:title"))]
+                  if not any(k in l for k in ("<title>", 'name="description"', 'rel="canonical"', "og:title", "og:url",
+                                              "og:description", "og:image", "twitter:title", "twitter:description", "twitter:image"))]
     return nav, foot, "\n".join(head_lines)
 
 
-def render_event_page(ev, nav, foot, head):
-    n = len(ev["photos"])
-    if n:
+SITE = "https://sillyspaces.com"
+DAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+SHARE_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg>'
+
+
+def short_date(iso):
+    """2026-12-19 as "Sat, Dec 19": short enough for a message preview title."""
+    try:
+        d = datetime.date.fromisoformat(iso)
+    except ValueError:
+        return ""
+    return f"{DAYS[d.weekday()][:3]}, {MONTHS[d.month - 1][:3]} {d.day}"
+
+
+def clip(text, n=200):
+    """Message apps cut descriptions around here anyway; cut on a word ourselves."""
+    return text if len(text) <= n else text[:n].rsplit(" ", 1)[0].rstrip(",.;") + "…"
+
+
+def page_info(ev, upcoming):
+    """Title, preview lines and image for one event page. iMessage shows the
+    og:title and the image, other apps add og:description, so the date goes in
+    the title for upcoming events and up front in the description for both."""
+    blurb = " ".join(ev["paras"])
+    if upcoming:
+        when = ev["when"]
+        if ev["iso"]:
+            d = datetime.date.fromisoformat(ev["iso"])
+            when = f"{DAYS[d.weekday()]}, {ev['when']}"
+        facts = ", ".join(x for x in [when + (f" at {ev['time']}" if ev["time"] else ""), ev["where"]] if x.strip())
+        stamp = " at ".join(x for x in [short_date(ev["iso"]) if ev["iso"] else ev["when"], ev["time"]] if x)
+        title = f"{ev['title']} · {stamp}" if stamp else f"{ev['title']} · Silly Spaces"
+        image = ev["poster"]
+        eyebrow = "Upcoming"
+    else:
+        facts = ev["when"]
+        title = f"{ev['title']} · Silly Spaces"
+        image = ev["photos"][0] if ev["photos"] else None
+        eyebrow = ev["when"]
+    desc = clip(". ".join(x for x in [facts, blurb] if x)) or f"{ev['title']}. A Silly Spaces event."
+    return {"title": title, "desc": desc, "facts": facts, "eyebrow": eyebrow,
+            "image": SITE + quote(image) if image else SITE + "/assets/og.png"}
+
+
+def render_event_page(ev, nav, foot, head, upcoming=False):
+    info = page_info(ev, upcoming)
+    url = f"{SITE}/events/{ev['slug']}.html"
+    photos = [] if upcoming else ev["photos"]
+    if photos:
         tiles = "\n".join(
             f'        <button class="photo" type="button" data-index="{i}" data-src="{escape(p)}"><img src="{escape(t)}" alt="" loading="lazy" decoding="async"></button>'
             for i, (p, t) in enumerate(zip(ev["photos"], ev["thumbs"])))
         grid = f'      <div class="photo-grid reveal" data-delay="2">\n{tiles}\n      </div>'
+    elif upcoming:
+        after = f" after {ev['when']}" if ev["iso"] else " after the event"
+        grid = f'      <p class="empty reveal" data-delay="2">No photos yet. Check back in for the photos{escape(after)}!</p>'
     else:
         grid = '      <p class="empty reveal" data-delay="2">No photos yet.</p>'
     paras = "\n".join('        <p%s>%s</p>' % (' class="lede"' if i == 0 else "", escape(t)) for i, t in enumerate(ev["paras"])) \
-        or "        <!-- Description goes in event.txt, from line 3 down. -->"
+        or "        <!-- Description goes in event.txt. -->"
+    facts = f'\n        <p class="event-facts reveal">{escape(info["facts"])}</p>' if upcoming and info["facts"] else ""
+    tags = tag_pills(ev.get("tags") or []).replace("\n            ", "\n        ") if upcoming else ""
+    poster = (f'\n      <figure class="event-poster reveal" data-delay="2"><img src="{escape(ev["poster"])}" alt="{escape(ev["title"])} poster" decoding="async"></figure>'
+              if upcoming and ev["poster"] else "")
     return f"""<!DOCTYPE html>
 <html lang="en-CA">
 <head>
-  <title>{escape(ev['title'])} · Silly Spaces</title>
-  <meta name="description" content="{escape(ev['title'])}, {escape(ev['when'])}. A Silly Spaces event.">
-  <link rel="canonical" href="https://sillyspaces.com/events/{ev['slug']}.html">
-  <meta property="og:title" content="{escape(ev['title'])} · Silly Spaces">
-  <meta property="og:url" content="https://sillyspaces.com/events/{ev['slug']}.html">
-  <meta name="twitter:title" content="{escape(ev['title'])} · Silly Spaces">
+  <title>{escape(info['title'])}</title>
+  <meta name="description" content="{escape(info['desc'])}">
+  <link rel="canonical" href="{url}">
+  <meta property="og:title" content="{escape(info['title'])}">
+  <meta property="og:description" content="{escape(info['desc'])}">
+  <meta property="og:url" content="{url}">
+  <meta property="og:image" content="{escape(info['image'])}">
+  <meta property="og:image:alt" content="{escape(ev['title'])}">
+  <meta name="twitter:title" content="{escape(info['title'])}">
+  <meta name="twitter:description" content="{escape(info['desc'])}">
+  <meta name="twitter:image" content="{escape(info['image'])}">
 {head}
 </head>
 <body>
@@ -619,13 +678,13 @@ def render_event_page(ev, nav, foot, head):
     <div class="wrap">
       <div class="prose">
         <a class="back-link reveal" href="/#events">Back to events</a>
-        <p class="eyebrow reveal">{escape(ev['when'])}</p>
-        <h1 class="reveal">{escape(ev['title'])}</h1>
+        <p class="eyebrow reveal">{escape(info['eyebrow'])}</p>
+        <h1 class="reveal">{escape(ev['title'])}</h1>{facts}
         <div class="reveal" data-delay="1">
 {paras}
-        </div>
-        <button class="share-btn reveal" type="button" data-delay="1" data-share-title="{escape(ev['title'])} · Silly Spaces" data-share-url="https://sillyspaces.com/events/{ev['slug']}.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg><span>Share this event</span></button>
-      </div>
+        </div>{tags}
+        <button class="share-btn reveal" type="button" data-delay="1" data-share-title="{escape(info['title'])}" data-share-url="{url}">{SHARE_ICON}<span>Share this event</span></button>
+      </div>{poster}
 {grid}
     </div>
   </section>
@@ -646,6 +705,23 @@ def render_event_page(ev, nav, foot, head):
 
 <script src="/js/main.js"></script>
 </body>
+</html>
+"""
+
+
+def render_redirect(slug, target):
+    """A shared upcoming link keeps working after the event moves to the
+    gallery under its dated folder name."""
+    url = f"{SITE}/events/{target}.html"
+    return f"""<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <title>Silly Spaces</title>
+  <link rel="canonical" href="{url}">
+  <meta http-equiv="refresh" content="0; url=/events/{target}.html">
+</head>
+<body><p><a href="/events/{target}.html">This event moved here.</a></p></body>
 </html>
 """
 
@@ -688,13 +764,22 @@ def main():
     nav, foot, head = page_shell(html)
     for e in events:
         (events_dir / f"{e['slug']}.html").write_text(render_event_page(e, nav, foot, head), encoding="utf-8")
+    for u in upcoming:
+        (events_dir / f"{u['slug']}.html").write_text(render_event_page(u, nav, foot, head, upcoming=True), encoding="utf-8")
+    # an upcoming page shared as /events/vandalised-bench.html lands on the
+    # gallery page once that event is archived as 2026-12-19-vandalised-bench
+    taken = {u["slug"] for u in upcoming}
+    for e in events:
+        m = re.match(r"\d{4}-\d{2}-\d{2}-(.+)$", e["slug"])
+        if m and m.group(1) not in taken:
+            (events_dir / f"{m.group(1)}.html").write_text(render_redirect(m.group(1), e["slug"]), encoding="utf-8")
     # sitemap lists the pages that exist
-    urls = ["https://sillyspaces.com/", "https://sillyspaces.com/about.html"] + [f"https://sillyspaces.com/events/{e['slug']}.html" for e in events]
+    urls = ["https://sillyspaces.com/", "https://sillyspaces.com/about.html"] + [f"https://sillyspaces.com/events/{e['slug']}.html" for e in events + upcoming]
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"  <url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n", encoding="utf-8")
     # last, so the freshly written event pages get the stamp too
     stamp_assets()
-    print(f"wrote {len(events)} event page(s) into events/")
+    print(f"wrote {len(events) + len(upcoming)} event page(s) into events/")
     for e in events:
         print(f"ok    {e['title']}: {len(e['photos'])} photo(s)")
     print(f"wrote {len(events)} event(s) into index.html")

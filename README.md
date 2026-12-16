@@ -69,6 +69,8 @@ Date and time go out to the list first.
 
 Line one is the title. Then `key: value` lines, any of `date`, `time`, `where` and `tags`, all optional, in any order. A blank line, then the description, one paragraph per line. Write the date as `YYYY-MM-DD` once it is known: the card shows it as "November 8, 2026", the calendar picks it up, and the card hides itself the day after, so nothing needs deleting. Anything else, like `??/??/??`, shows as written. A tag called `Free` gets the blue pill.
 
+Every upcoming event also gets its own page at `/events/<slug>.html` with the poster, a share button and an empty photo box. When it moves to the gallery as `YYYY-MM-DD-<slug>`, the old link forwards to the new page, so a shared link keeps working.
+
 Run `python3 build.py` or let the Action do it. Either way `index.html` is regenerated, and a poster over 1600 px on the long edge is shrunk in place. When the event has happened, move it to the past events gallery with a short description and photos, and delete the upcoming folder.
 
 The upload page does all of this from a phone. Switch it to Upcoming, pick the event or start a new one, fill in the title, date, time, where, tags and description, add one poster, tap Send. Tick the Done box instead to take the event off the site; the folder is removed and the past-event flow is how it comes back as an archive item.
