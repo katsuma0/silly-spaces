@@ -26,7 +26,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&display=optional">
-  <link rel="stylesheet" href="/css/style.css?v=95056440">
+  <link rel="stylesheet" href="/css/style.css?v=8ab65246">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -89,13 +89,6 @@
     <img class="scene-fig scene-fig-aidan" src="/assets/ss-aidan.png" alt="" width="179" height="307" decoding="async" aria-hidden="true">
     <a class="scene-fig scene-fig-kolbe has-met" href="/events/2026-08-04-footy.html?photo=0" aria-label="See the photo we took">
       <img class="scene-fig-person" src="/assets/ss-kolbe.png" alt="" width="194" height="300" decoding="async">
-    </a>
-    <img class="scene-fig scene-fig-amari" src="/assets/ss-amari.png" alt="" width="153" height="317" decoding="async" aria-hidden="true">
-    <a class="scene-fig scene-fig-julie has-met" href="/events/2026-08-29-finger-painting.html?photo=0" aria-label="See the photo we took">
-      <img class="scene-fig-person" src="/assets/ss-julie.png" alt="" width="228" height="319" decoding="async">
-    </a>
-    <a class="scene-fig scene-fig-paintbrush has-met" href="/events/2026-08-29-finger-painting.html?photo=18" aria-label="See the photo we took">
-      <img class="scene-fig-person" src="/assets/ss-paintbrush.png?v=3" alt="" width="194" height="343" decoding="async">
     </a>
     <div class="wrap">
       <div class="section-head reveal">
@@ -190,6 +183,13 @@
 
   <!-- Join -->
   <section class="section" id="join">
+    <img class="scene-fig scene-fig-amari" src="/assets/ss-amari.png" alt="" width="153" height="317" decoding="async" aria-hidden="true">
+    <a class="scene-fig scene-fig-julie has-met" href="/events/2026-08-29-finger-painting.html?photo=0" aria-label="See the photo we took">
+      <img class="scene-fig-person" src="/assets/ss-julie.png" alt="" width="228" height="319" decoding="async">
+    </a>
+    <a class="scene-fig scene-fig-paintbrush has-met" href="/events/2026-08-29-finger-painting.html?photo=18" aria-label="See the photo we took">
+      <img class="scene-fig-person" src="/assets/ss-paintbrush.png?v=3" alt="" width="194" height="343" decoding="async">
+    </a>
     <div class="wrap">
       <div class="section-head reveal">
         <p class="eyebrow" id="join-eyebrow">Join</p>
@@ -203,7 +203,7 @@
       <div class="join-rail">
       <div class="join-viewport" id="join-viewport">
         <div class="join-track">
-        <div class="join-panel is-on" id="join-panel-form">
+        <div class="join-panel is-on" id="join-panel-form" data-sheet="door">
       <div class="join-cards" role="tablist" aria-label="Silly Space portraits">
         <button class="join-card" type="button" role="tab" aria-selected="false" style="--i:0;--tilt:-7deg" aria-label="Meranda">
           <img src="/assets/pfpss/meranda.webp" alt="" width="264" height="332" loading="lazy" decoding="async">
@@ -233,7 +233,55 @@
           <img src="/assets/pfpss/eric.webp" alt="" width="264" height="453" loading="lazy" decoding="async">
         </button>
       </div>
+      <div class="join-box join-door" id="join-door">
+        <p class="silly-kicker">Hello</p>
+        <h3>Are you a member, or a new member?</h3>
+        <div class="join-door-picks">
+          <button class="join-door-pick" type="button" data-sheet="member">
+            <span>Member</span>
+            <small>Sign in with your name</small>
+          </button>
+          <button class="join-door-pick" type="button" data-sheet="new">
+            <span>New member</span>
+            <small>Fill out the card</small>
+          </button>
+        </div>
+      </div>
+      <div class="join-box member-gate" id="member-gate">
+        <button class="back-link" type="button" data-door>Back</button>
+        <p class="silly-kicker">Member</p>
+        <form id="member-in">
+          <div class="field">
+            <label for="member-code">Name</label>
+            <input id="member-code" type="text" autocomplete="username" autocapitalize="words" enterkeyhint="go" placeholder="Your name is the code">
+          </div>
+          <button class="btn btn-ghost" type="submit">Sign in</button>
+          <p class="form-note" id="member-miss" hidden>No member by that name.</p>
+        </form>
+        <div id="member-card" hidden>
+          <details class="member-stats">
+            <summary>
+              <h3 id="member-name"></h3>
+              <span class="member-stats-cue"><span class="member-stats-show">Your stats</span><span class="member-stats-hide">Hide stats</span></span>
+            </summary>
+            <div id="member-qa"></div>
+            <p class="member-stat" id="member-link"><span>Silliest connection</span></p>
+          </details>
+          <form id="member-month">
+            <div class="field is-silly">
+              <p class="silly-kicker">Silly question of the month</p>
+              <label for="member-snow">What type of precipitation would you make reality?</label>
+              <textarea id="member-snow" required rows="3" enterkeyhint="send" placeholder="E.g. Raining Meatballs ..."></textarea>
+            </div>
+            <button class="btn btn-primary" type="submit">Send</button>
+            <p class="form-note" id="member-sent" hidden>Sent.</p>
+          </form>
+          <button class="btn btn-ghost" type="button" id="member-out">Sign out</button>
+        </div>
+      </div>
       <form class="join-box" id="join-form" action="https://docs.google.com/forms/d/e/1FAIpQLSduNueIhu_vV0TZPLxF0hxtZ26TMj40Pc4doNe0KVIPYaIk5Q/formResponse" method="POST">
+        <button class="back-link" type="button" data-door>Back</button>
+        <p class="silly-kicker">New member</p>
         <input class="honey" type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="field">
           <label for="join-name">Name</label>
@@ -257,7 +305,11 @@
         </div>
         <div class="join-panel" id="join-panel-sphere">
           <div class="join-sphere">
-            <iframe title="Silly Spaces Connection Sphere" src="https://sillyspaces-h.onrender.com/" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            <button class="join-max" type="button" id="sphere-max" aria-pressed="false" aria-label="Full screen">
+              <svg class="join-max-open" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>
+              <svg class="join-max-close" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2v4H2M10 2v4h4M14 10h-4v4M2 10h4v4"/></svg>
+            </button>
+            <iframe title="Silly Spaces Connection Sphere" src="https://sillyspaces-h.onrender.com/" loading="lazy" allow="fullscreen" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
           </div>
         </div>
         </div>
@@ -447,6 +499,6 @@
   </dialog>
 </footer>
 
-<script src="/js/main.js?v=413110b3"></script>
+<script src="/js/main.js?v=1f550a3a"></script>
 </body>
 </html>
