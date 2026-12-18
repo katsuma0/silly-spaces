@@ -99,6 +99,25 @@ a, button { touch-action: manipulation; }
 .menu-btn[aria-expanded="true"] span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
 .menu-btn[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
 .menu-btn[aria-expanded="true"] span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+.nav-bench {
+  width: 32px; height: 32px; margin-left: -8px; padding: 0; flex: none;
+  border: 0; border-radius: 50%; background: transparent; color: var(--muted);
+  display: grid; place-items: center; cursor: pointer;
+}
+.nav-bench svg { width: 16px; height: 16px; display: block; }
+.nav-bench:hover { color: var(--text); }
+.nav-bench.is-glow { animation: bench-ink 0.55s ease forwards; }
+.nav-bench.is-glow svg { animation: bench-glow 0.55s ease forwards; }
+@keyframes bench-ink {
+  0% { color: var(--muted); }
+  30% { color: #1f9d4a; }
+  100% { color: var(--muted); }
+}
+@keyframes bench-glow {
+  0% { filter: none; }
+  30% { filter: drop-shadow(0 0 3px #eafff0) drop-shadow(0 0 9px #3dce6e); }
+  100% { filter: none; }
+}
 
 /* ---------- Logo mark ----------
    Two SVGs traced from the original artwork, both drawn in the same
@@ -1272,24 +1291,13 @@ body.sphere-max { overflow: hidden; }
   z-index: 2;
 }
 #join { position: relative; overflow: visible; }
-/* The offsets below were placed on a wide screen. On narrower ones they
-   push people past the edge, so the sideways offset shrinks with the screen. */
-#events .scene-fig-aidan,
-#events .scene-fig-kolbe {
-  transform: translate(calc(var(--fig-x) * var(--fig-k, 1)), var(--fig-y)) rotate(var(--fig-rot)) scale(var(--fig-s));
-}
-@media (max-width: 1599px) { #events .events-stage { --fig-k: 0.94; } }
-@media (max-width: 1439px) { #events .events-stage { --fig-k: 0.86; } }
-@media (max-width: 1279px) { #events .events-stage { --fig-k: 0.66; } }
-@media (max-width: 1023px) { #events .events-stage { --fig-k: 0.42; } }
-html.is-placing #events .events-stage { --fig-k: 1; }
 #events .scene-fig-aidan { --fig-x: 511px; --fig-y: -361px; --fig-rot: -3.1deg; --fig-s: 0.93; }
 #events .scene-fig-kolbe { --fig-x: -681px; --fig-y: -344px; --fig-rot: 3.8deg; --fig-s: 0.90; }
 #join .scene-fig-amari,
 #join .scene-fig-julie,
 #join .scene-fig-paintbrush { left: auto; }
 #join .scene-fig-amari { left: calc(100% - 120px); --fig-x: 0px; --fig-y: 122px; --fig-rot: 15.1deg; --fig-s: 0.88; z-index: 6; overflow: visible; }
-#join .scene-fig-julie { left: calc(100% - 188px); --fig-x: 0px; --fig-y: 70px; --fig-rot: 11.6deg; --fig-s: 0.65; z-index: 6; overflow: visible; }
+#join .scene-fig-julie { left: calc(100% - 188px); --fig-x: -12px; --fig-y: 50px; --fig-rot: 11.6deg; --fig-s: 0.65; z-index: 6; overflow: visible; }
 #join .scene-fig-paintbrush {
   height: 220px;
   width: fit-content;
@@ -1356,18 +1364,40 @@ html.is-placing #events .events-stage { --fig-k: 1; }
 .up-behind img { object-fit: contain; transform: scale(1.35); transform-origin: center 36%; }
 .up-behind span { position: relative; z-index: 1; }
 .slide.has-behind.is-active .up-behind,
+.slide.has-behind.is-active .up-banner,
 .slide.has-behind.is-swapped .up-behind {
   box-shadow: 0 4px 10px rgba(40, 22, 8, 0.22);
 }
 .slide.has-behind .ph {
   position: relative;
   z-index: 1;
-  transition: box-shadow 0.7s var(--ease), transform 0.7s var(--ease);
+  transition: box-shadow 0.7s var(--ease), transform 0.7s var(--ease), opacity 0.7s var(--ease);
 }
-.slide.has-behind.is-active .up-behind {
-  transform: translateY(16px) scale(0.97);
-  transform-origin: center bottom;
+.slide.is-rotator .up-stack { aspect-ratio: 1; }
+.slide.is-rotator .up-card {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transition: transform 0.7s var(--ease), opacity 0.7s var(--ease);
+}
+.slide.is-rotator .up-card.is-front { z-index: 3; transform: none; }
+.up-banner {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: none;
+  transition: transform 0.7s var(--ease), box-shadow 0.7s var(--ease);
+}
+.slide.has-behind.is-active .up-behind,
+.slide.has-behind.is-active .up-banner {
+  transform: translateX(calc(var(--peek, 1) * -8px));
+  transform-origin: left center;
   cursor: pointer;
+  box-shadow: 0 4px 10px rgba(40, 22, 8, 0.22);
 }
 .slide.has-behind.is-swapped .up-behind {
   z-index: 2;
@@ -1383,8 +1413,8 @@ html.is-placing #events .events-stage { --fig-k: 1; }
 }
 .slide.has-behind.is-swapped .ph { z-index: 0; }
 .slide.has-behind.is-swapped.is-active .ph {
-  transform: translateY(16px) scale(0.97);
-  transform-origin: center bottom;
+  transform: translateX(-8px);
+  transform-origin: left center;
   cursor: pointer;
 }
 .slide img {
@@ -1398,7 +1428,8 @@ html.is-placing #events .events-stage { --fig-k: 1; }
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
-.car-detail { max-width: 560px; margin: 16px auto 0; text-align: center; }
+.car-detail { max-width: 560px; margin: 16px auto 0; text-align: center; transition: opacity 0.5s var(--ease); }
+.car-detail.is-fading { opacity: 0; }
 .car-detail .kicker {
   display: block;
   font-size: 12px;
@@ -1819,6 +1850,7 @@ html.is-placing .about-page .goal-progress-emblem .scene-fig-cake.is-dragging {
   .nav-links.open { transform: none; opacity: 1; pointer-events: auto; }
   .nav-links li { border-bottom: 1px solid var(--line); }
   .nav-links a { display: block; padding: 18px 0; font-size: 22px; font-family: var(--serif); color: var(--text); }
+  .nav-bench { order: 2; margin-left: 0; }
   .menu-btn { order: 3; margin-left: 0; }
   .brand { margin-right: auto; }
   body.menu-open { overflow: hidden; position: fixed; width: 100%; }
