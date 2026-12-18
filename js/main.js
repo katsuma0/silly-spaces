@@ -30,6 +30,18 @@
     window.scrollTo(0, lockedY);
     if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
   }
+  var bench = document.querySelector(".nav-bench");
+  if (bench) {
+    bench.addEventListener("click", function () {
+      bench.classList.remove("is-glow");
+      void bench.offsetWidth;
+      bench.classList.add("is-glow");
+    });
+    bench.addEventListener("animationend", function (e) {
+      if (e.animationName === "bench-glow") bench.classList.remove("is-glow");
+    });
+  }
+
   if (menuBtn && links) {
     menuBtn.addEventListener("click", function () {
       var open = !links.classList.contains("open");
@@ -1246,6 +1258,67 @@
   if (carousel) {
     var viewport = carousel.querySelector(".car-viewport");
     var track = carousel.querySelector(".car-track");
+    /* Upcoming hangouts share one card, the Elmo banner, and take turns. */
+    var rotFrames = [];
+    (function () {
+      var ups = Array.prototype.filter.call(track.children, function (el) {
+        return el.classList.contains("slide") && el.getAttribute("data-kind") === "up";
+      });
+      if (ups.length < 2) return;
+      var host = ups[0];
+      if (!host.querySelector(".up-stack")) {
+        var photo = host.querySelector(".ph");
+        if (photo) {
+          var stack = document.createElement("div");
+          stack.className = "up-stack";
+          var behind = document.createElement("div");
+          behind.className = "up-behind";
+          behind.innerHTML = "<img src=\"/assets/coming-soon-elmo.png\" alt=\"\" decoding=\"async\">";
+          photo.parentNode.insertBefore(stack, photo);
+          stack.appendChild(behind);
+          stack.appendChild(photo);
+          host.classList.add("has-behind");
+        }
+      }
+      host.classList.add("is-rotator");
+      rotFrames = ups.map(function (el) {
+        var img = el.querySelector(".ph img");
+        var cap = el.querySelector(".cap");
+        return {
+          href: el.getAttribute("href") || "",
+          date: el.getAttribute("data-date") || "",
+          desc: el.getAttribute("data-desc") || "",
+          tags: el.getAttribute("data-tags") || "",
+          src: img ? img.getAttribute("src") || "" : "",
+          cap: cap ? cap.innerHTML : ""
+        };
+      });
+      rotFrames.sort(function (a, b) {
+        return (a.href.indexOf("vandalised-bench") >= 0 ? 0 : 1) - (b.href.indexOf("vandalised-bench") >= 0 ? 0 : 1);
+      });
+      var stack = host.querySelector(".up-stack");
+      var front = host.querySelector(".ph");
+      if (stack && front) {
+        front.classList.add("up-card", "is-front");
+        front.setAttribute("data-frame", "0");
+        var f;
+        for (f = rotFrames.length - 1; f >= 1; f--) {
+          var ban = document.createElement("div");
+          ban.className = "up-card up-banner is-back";
+          ban.style.setProperty("--peek", String(f));
+          ban.setAttribute("data-frame", String(f));
+          var im = document.createElement("img");
+          im.alt = "";
+          im.decoding = "async";
+          im.src = rotFrames[f].src;
+          ban.appendChild(im);
+          stack.insertBefore(ban, front);
+        }
+        var elmo = stack.querySelector(".up-behind");
+        if (elmo) elmo.style.setProperty("--peek", String(rotFrames.length));
+      }
+      ups.slice(1).forEach(function (el) { el.remove(); });
+    })();
     var real = Array.prototype.filter.call(track.children, function (el) { return el.classList.contains("slide"); });
     var n = real.length;
     var detail = document.getElementById("car-detail");
@@ -1449,6 +1522,58 @@
     };
     window.addEventListener("resize", function () { move(true); });
     move(true);
+    if (rotFrames.length > 1) {
+      var rotAt = 0;
+      function showUpcoming(i) {
+        var frame = rotFrames[i];
+        if (detail && !reduce) detail.classList.add("is-fading");
+        Array.prototype.forEach.call(track.querySelectorAll(".slide.is-rotator"), function (el) {
+          el.setAttribute("href", frame.href);
+          if (frame.date) el.setAttribute("data-date", frame.date);
+          else el.removeAttribute("data-date");
+          el.setAttribute("data-desc", frame.desc);
+          el.setAttribute("data-tags", frame.tags);
+          var cap = el.querySelector(".cap");
+          if (cap) cap.innerHTML = frame.cap;
+          Array.prototype.forEach.call(el.querySelectorAll(".up-card"), function (card) {
+            var fi = parseInt(card.getAttribute("data-frame"), 10);
+            var dist = (fi - i + rotFrames.length) % rotFrames.length;
+            var frontish = dist === 0;
+            card.classList.toggle("is-front", frontish);
+            card.classList.toggle("is-back", !frontish);
+            card.classList.toggle("up-banner", !frontish);
+            card.classList.toggle("ph", frontish);
+            if (frontish) card.style.removeProperty("--peek");
+            else card.style.setProperty("--peek", String(dist));
+          });
+        });
+        var shown = slides()[current];
+        if (shown && shown.classList.contains("is-rotator")) paintDetail(shown);
+        if (detail && !reduce) setTimeout(function () { detail.classList.remove("is-fading"); }, 320);
+      }
+      var rotTimer = 0;
+      function armRot() {
+        clearInterval(rotTimer);
+        rotTimer = setInterval(function () {
+          rotAt = (rotAt + 1) % rotFrames.length;
+          showUpcoming(rotAt);
+        }, 30000);
+      }
+      armRot();
+      track.addEventListener("click", function (e) {
+        var ban = e.target.closest(".up-banner");
+        if (!ban) return;
+        var slide = ban.closest(".slide");
+        if (!slide || !slide.classList.contains("is-active")) return;
+        e.preventDefault();
+        e.stopPropagation();
+        var idx = parseInt(ban.getAttribute("data-frame"), 10);
+        if (isNaN(idx)) return;
+        rotAt = idx;
+        showUpcoming(rotAt);
+        armRot();
+      }, true);
+    }
   }
 
   /* ---- Calendar toggle: closed by default so Upcoming stays one card ---- */
@@ -1479,6 +1604,14 @@
     var events = [];
     document.querySelectorAll("#event-carousel .slide[data-kind='up'][data-date]:not([data-clone])").forEach(function (c) {
       events.push({ date: c.getAttribute("data-date"), title: c.querySelector("h3").textContent.trim(), kind: "up", el: c });
+    });
+    if (typeof rotFrames !== "undefined" && rotFrames) rotFrames.forEach(function (frame) {
+      if (!frame.date) return;
+      if (events.some(function (e) { return e.kind === "up" && e.date === frame.date; })) return;
+      var holder = document.createElement("div");
+      holder.innerHTML = frame.cap;
+      var heading = holder.querySelector("h3");
+      events.push({ date: frame.date, title: heading ? heading.textContent.trim() : "Upcoming", kind: "up", el: document.querySelector("#event-carousel .slide.is-rotator") });
     });
     document.querySelectorAll("#event-carousel .slide[data-kind='past'][data-date]:not([data-clone])").forEach(function (g) {
       events.push({ date: g.getAttribute("data-date"), title: g.querySelector("h3").textContent.trim(), kind: "past", el: g });
