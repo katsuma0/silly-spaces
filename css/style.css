@@ -87,28 +87,12 @@ a, button { touch-action: manipulation; }
 .nav-links li { display: flex; align-items: center; }
 .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--text); }
 
-.theme-toggle, .menu-btn {
+.menu-btn {
   width: 36px; height: 36px; border-radius: 50%; border: 0;
   background: transparent; cursor: pointer; display: grid; place-items: center; color: var(--muted);
   transition: background-color var(--mid) var(--ease), color var(--mid) var(--ease);
 }
-.theme-toggle:hover, .menu-btn:hover { background: var(--line); color: var(--text); }
-.theme-toggle svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.theme-toggle .moon { display: none; }
-.theme-toggle.is-shining {
-  color: #e2a31a;
-  background: radial-gradient(circle, rgba(255, 214, 120, 0.7), rgba(255, 214, 120, 0) 72%);
-}
-.theme-toggle.is-shining .sun { animation: sun-shine 0.9s var(--ease); }
-@keyframes sun-shine {
-  0% { transform: scale(1); filter: drop-shadow(0 0 0 transparent); }
-  40% { transform: scale(1.16); filter: drop-shadow(0 0 7px rgba(226, 163, 26, 0.9)); }
-  100% { transform: scale(1); filter: drop-shadow(0 0 0 transparent); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .theme-toggle.is-shining .sun { animation: none; }
-}
-
+.menu-btn:hover { background: var(--line); color: var(--text); }
 .menu-btn { display: none; margin-left: auto; flex-direction: column; justify-content: center; align-items: center; }
 .menu-btn span { display: block; width: 18px; height: 1.5px; background: currentColor; border-radius: 2px; transition: transform var(--mid) var(--ease), opacity 0.3s; }
 .menu-btn span + span { margin-top: 5px; }
@@ -182,14 +166,13 @@ a, button { touch-action: manipulation; }
 .back-link::before { content: "\2190 "; }
 .back-link:hover { color: var(--text); border-color: var(--text); }
 
-.btn:active { transform: scale(0.97); transition-duration: 0.12s; }
 
 /* Touch screens: no hover lifts that would stick after a tap, a short press instead */
 @media (hover: none) {
   .card:hover, .member:hover, .social:hover, .gallery-item:hover, .btn:hover, .car-nav:hover { transform: none; }
   .bounty-flier:hover { transform: rotate(var(--tilt, -2.4deg)); }
   .gallery-item:hover img, .photo:hover img { transform: none; }
-  .card:active, .member:active, .social:active, .gallery-item:active, .photo:active, .cal-item:active { transform: scale(0.985); transition-duration: 0.12s; }
+  .card:active, .member:active, .gallery-item:active, .photo:active { transform: scale(0.985); transition-duration: 0.12s; }
 }
 
 /* ---------- Sections ---------- */
@@ -854,7 +837,7 @@ html.is-placing .scene-fig.is-dragging { cursor: grabbing; opacity: 1; z-index: 
 /* ---------- Join form ---------- */
 .join-stage {
   --gap: 28px;
-  --side: 64px;
+  --side: clamp(96px, 9vw, 140px);
   --card-peek: 28px;
   position: relative;
   width: 100%;
@@ -1289,6 +1272,17 @@ body.sphere-max { overflow: hidden; }
   z-index: 2;
 }
 #join { position: relative; overflow: visible; }
+/* The offsets below were placed on a wide screen. On narrower ones they
+   push people past the edge, so the sideways offset shrinks with the screen. */
+#events .scene-fig-aidan,
+#events .scene-fig-kolbe {
+  transform: translate(calc(var(--fig-x) * var(--fig-k, 1)), var(--fig-y)) rotate(var(--fig-rot)) scale(var(--fig-s));
+}
+@media (max-width: 1599px) { #events .events-stage { --fig-k: 0.94; } }
+@media (max-width: 1439px) { #events .events-stage { --fig-k: 0.86; } }
+@media (max-width: 1279px) { #events .events-stage { --fig-k: 0.66; } }
+@media (max-width: 1023px) { #events .events-stage { --fig-k: 0.42; } }
+html.is-placing #events .events-stage { --fig-k: 1; }
 #events .scene-fig-aidan { --fig-x: 511px; --fig-y: -361px; --fig-rot: -3.1deg; --fig-s: 0.93; }
 #events .scene-fig-kolbe { --fig-x: -681px; --fig-y: -344px; --fig-rot: 3.8deg; --fig-s: 0.90; }
 #join .scene-fig-amari,
@@ -1314,7 +1308,7 @@ body.sphere-max { overflow: hidden; }
   width: auto;
   max-width: none;
 }
-.carousel { --slide-w: min(400px, 48vw); position: relative; width: 100%; max-width: none; margin: 0; }
+.carousel { --slide-w: min(344px, 42vw); position: relative; width: 100%; max-width: none; margin: 0; }
 .car-viewport { overflow: hidden; touch-action: pan-y; padding: 8px 0 28px; }
 .car-track { position: relative; display: flex; align-items: center; gap: 32px; transition: transform 0.7s var(--ease); will-change: transform; }
 .car-track.is-jump { transition: none; }
@@ -1508,6 +1502,11 @@ body.sphere-max { overflow: hidden; }
 .photo:hover img { transform: scale(1.03); }
 .event-page .eyebrow { margin-bottom: 8px; }
 .event-page .empty { margin-top: 40px; }
+.event-page .event-facts { margin: -4px 0 18px; color: var(--muted); font-size: 16px; }
+.event-page .prose .actions { justify-content: flex-start; margin-top: 18px; }
+/* the poster is the only picture an upcoming event has, so it gets room but stays phone sized */
+.event-poster { margin: 40px 0 0; width: min(420px, 100%); }
+.event-poster img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); }
 /* Share button: looks like the text links around it, but it is a button
    because on phones it opens the system share sheet, not a page. */
 .share-btn {
@@ -1762,8 +1761,8 @@ html.is-placing .about-page .goal-progress-emblem .scene-fig-cake.is-dragging {
 /* ---------- Footer / socials ---------- */
 .socials { position: relative; overflow: visible; padding: clamp(72px, 10vw, 110px) 0 56px; border-top: 1px solid var(--line); }
 .socials .wrap { position: relative; z-index: 1; width: min(920px, calc(100% - 48px)); }
-/* Three socials plus a wider email tile, so the address stays on one line. */
-.social-grid { display: grid; grid-template-columns: repeat(3, minmax(160px, 1fr)) minmax(220px, 1.5fr); gap: 12px; }
+/* Instagram, email, YouTube. The email tile in the middle is wider so the address stays on one line. */
+.social-grid { display: grid; grid-template-columns: minmax(160px, 1fr) minmax(240px, 1.5fr) minmax(160px, 1fr); gap: 12px; }
 .social {
   display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-radius: 14px;
   background: var(--surface); border: 1px solid var(--line);
@@ -1820,9 +1819,6 @@ html.is-placing .about-page .goal-progress-emblem .scene-fig-cake.is-dragging {
   .nav-links.open { transform: none; opacity: 1; pointer-events: auto; }
   .nav-links li { border-bottom: 1px solid var(--line); }
   .nav-links a { display: block; padding: 18px 0; font-size: 22px; font-family: var(--serif); color: var(--text); }
-  .nav-links li.nav-theme { border-bottom: 0; display: flex; justify-content: center; padding: 22px 0; }
-  .nav-links li.nav-theme .theme-toggle { width: 48px; height: 48px; border: 1px solid var(--line); color: var(--text); }
-  .nav-links li.nav-theme .theme-toggle svg { width: 22px; height: 22px; }
   .menu-btn { order: 3; margin-left: 0; }
   .brand { margin-right: auto; }
   body.menu-open { overflow: hidden; position: fixed; width: 100%; }
@@ -1868,7 +1864,7 @@ html.is-placing .about-page .goal-progress-emblem .scene-fig-cake.is-dragging {
   .card h3 { font-size: 24px; }
   .grid { grid-template-columns: 1fr; }
   .gallery-item { flex-basis: 100%; }
-  .carousel { --slide-w: 68vw; }
+  .carousel { --slide-w: 60vw; }
   .car-track { gap: 18px; }
   .slide {
     flex-basis: var(--slide-w);
@@ -1877,13 +1873,12 @@ html.is-placing .about-page .goal-progress-emblem .scene-fig-cake.is-dragging {
   .gallery-item.no-photos .ph { aspect-ratio: 5 / 2; }
   .event-page .wrap { width: calc(100% - 36px); }
   .photo-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
-  /* phone: the three socials stand in a row, email gets the full width under them */
-  .social-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  /* phone: all three in one row, the email one a little wider for the address */
+  .social-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr); gap: 8px; }
   .social { flex-direction: column; text-align: center; gap: 8px; padding: 14px 6px 12px; min-width: 0; }
   .social span { font-size: 14px; min-width: 0; }
   .social small { font-size: 11px; overflow-wrap: anywhere; }
-  .social.mail { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 12px; padding: 14px; text-align: left; }
-  .social.mail small { font-size: 12px; }
+  .social.mail small { font-size: 10.5px; }
   .bounty-flier { width: min(96px, 28vw); }
   .bounty-blank .sheet { width: min(var(--w, 88px), 24vw); }
   .bounty-pins { gap: 16px 12px; margin: 4px 0 6px; }
@@ -1964,10 +1959,38 @@ html.is-placing .about-page .goal-progress-emblem .scene-fig-cake.is-dragging {
   .bounty-zoom-bar .btn:active { width: min(360px, calc(100vw - 40px)); transform: none; }
 }
 
+/* the narrowest phones: a touch smaller so no social handle breaks mid-word */
+@media (max-width: 380px) {
+  .social { padding-left: 3px; padding-right: 3px; }
+  .social small, .social.mail small { font-size: 10px; }
+}
+
+/* Presses: a quick dip, then a small springy overshoot on release. This uses the
+   standalone scale property so it stacks on top of hover lifts, the flier tilt and
+   the pager dot's own transform instead of replacing them. */
+:root { --press-in: 0.09s ease-out; --press-out: 0.42s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.btn { transition: background-color var(--mid) var(--ease), color var(--mid) var(--ease), border-color var(--mid) var(--ease), transform var(--mid) var(--ease), scale var(--press, var(--press-out)); }
+.menu-btn { transition: background-color var(--mid) var(--ease), color var(--mid) var(--ease), scale var(--press, var(--press-out)); }
+.car-nav,
+.cal-nav { transition: border-color var(--mid) var(--ease), color var(--mid) var(--ease), scale var(--press, var(--press-out)); }
+.cal-toggle,
+.partner-more-btn { transition: color var(--mid) var(--ease), scale var(--press, var(--press-out)); }
+.cal-item { transition: background-color var(--mid) var(--ease), scale var(--press, var(--press-out)); }
+.social { transition: border-color var(--slow) var(--ease), background-color var(--slow) var(--ease), scale var(--press, var(--press-out)); }
+.partner > summary { transition: box-shadow var(--mid) var(--ease), transform var(--mid) var(--ease), scale var(--press, var(--press-out)); }
+.join-pager span { transition: opacity var(--mid) var(--ease), transform var(--mid) var(--ease), scale var(--press, var(--press-out)); }
+
+.btn:active, .menu-btn:active, .car-nav:active, .cal-nav:active, .cal-toggle:active,
+.partner-more-btn:active, .partner > summary:active, .join-pager span:active { --press: var(--press-in); scale: 0.94; }
+.social:active, .cal-item:active { --press: var(--press-in); scale: 0.97; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   .reveal { opacity: 1; transform: none; }
+  .btn:active, .menu-btn:active, .car-nav:active, .cal-nav:active, .cal-toggle:active,
+  .partner-more-btn:active, .partner > summary:active, .join-pager span:active,
+  .social:active, .cal-item:active { scale: none; }
   .scene-fig { opacity: 0.5; }
   #events .scene-fig,
   #join .scene-fig { opacity: 0.22; }

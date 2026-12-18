@@ -25,7 +25,7 @@ Then open http://localhost:8000. Links use root-relative paths, so it needs a se
 1. Connect the join box to a Google Sheet. The steps are at the top of `sheet/Code.gs`. Do them signed in as sillyspacesww@gmail.com, because the emails come from whichever account runs the script: make a sheet, paste that file into its Apps Script, deploy it as a web app, and put the web app URL into the form's `action` in `index.html` in place of `PASTE_YOUR_ID`. Every submit then adds a row with the time, name, email, status and source, and sends the welcome email. Until that is done the form shows a note pointing people at Instagram.
 2. After any edit to `Code.gs`: Deploy, Manage deployments, Edit, Version: New version, Deploy. Without a new version the old code keeps running.
 3. Add past events as they happen, see below. The folders in `assets/photos/` are the real ones.
-4. The social handles in the footer of `index.html` and `about.html` point at `@silly.spaces` on Instagram and `@sillyspaces` on TikTok and YouTube. Change them there if they move.
+4. The social handles in the footer of `index.html` and `about.html` point at `@silly.spaces` on Instagram and `@sillyspaces` on YouTube. Change them there if they move.
 5. The email on every page is `sillyspacesww@gmail.com`, change it in `index.html`, `about.html`, `404.html`, `thanks.html` and `sheet/Code.gs` if it ever moves.
 
 ## Adding past event photos
@@ -68,6 +68,8 @@ Date and time go out to the list first.
 ```
 
 Line one is the title. Then `key: value` lines, any of `date`, `time`, `where` and `tags`, all optional, in any order. A blank line, then the description, one paragraph per line. Write the date as `YYYY-MM-DD` once it is known: the card shows it as "November 8, 2026", the calendar picks it up, and the card hides itself the day after, so nothing needs deleting. Anything else, like `??/??/??`, shows as written. A tag called `Free` gets the blue pill.
+
+Every upcoming event also gets its own page at `/events/<slug>.html` with the poster, a share button and an empty photo box. When it moves to the gallery as `YYYY-MM-DD-<slug>`, the old link forwards to the new page, so a shared link keeps working.
 
 Run `python3 build.py` or let the Action do it. Either way `index.html` is regenerated, and a poster over 1600 px on the long edge is shrunk in place. When the event has happened, move it to the past events gallery with a short description and photos, and delete the upcoming folder.
 
