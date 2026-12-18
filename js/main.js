@@ -617,6 +617,52 @@
     if (location.hash === "#sphere" || location.hash === "#join-sphere") go(1);
     else go(0);
     ready = true;
+
+    var sphere = section.querySelector(".join-sphere");
+    var maxBtn = document.getElementById("sphere-max");
+    var spherePanel = document.getElementById("join-panel-sphere");
+    if (sphere && maxBtn && spherePanel) {
+      var sphereHome = sphere.parentNode;
+      var sphereEntered = false;
+      function sphereOpen() {
+        return sphere.classList.contains("is-max");
+      }
+      function sphereLabel() {
+        var open = sphereOpen();
+        maxBtn.setAttribute("aria-label", open ? "Close" : "Full screen");
+        maxBtn.setAttribute("aria-pressed", open ? "true" : "false");
+      }
+      function sphereRestore() {
+        sphereEntered = false;
+        if (document.fullscreenElement === sphere && document.exitFullscreen) document.exitFullscreen();
+        sphere.classList.remove("is-max");
+        document.body.classList.remove("sphere-max");
+        if (sphere.parentNode !== sphereHome) sphereHome.appendChild(sphere);
+        sphereLabel();
+      }
+      function sphereMax() {
+        if (!spherePanel.classList.contains("is-on")) go(1);
+        document.body.appendChild(sphere);
+        sphere.classList.add("is-max");
+        document.body.classList.add("sphere-max");
+        sphereLabel();
+        var req = sphere.requestFullscreen || sphere.webkitRequestFullscreen;
+        if (!req) return;
+        var pending = req.call(sphere);
+        if (pending && pending.then) pending.then(function () { sphereEntered = true; }, function () {});
+      }
+      maxBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (sphereOpen()) sphereRestore();
+        else sphereMax();
+      });
+      document.addEventListener("fullscreenchange", function () {
+        if (sphereEntered && !document.fullscreenElement) sphereRestore();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && sphere.classList.contains("is-max") && document.fullscreenElement !== sphere) sphereRestore();
+      });
+    }
   })();
 
   /* ---- Phone: every person stands in the hero, not down the page. ---- */
@@ -626,7 +672,9 @@
     var right = document.querySelector(".hero .scene-col-right");
     var stage = document.querySelector("#events .events-stage");
     var anchor = stage && stage.querySelector(":scope > .wrap");
+    var join = document.querySelector("#join");
     var names = ["aidan", "kolbe", "amari", "julie", "paintbrush"];
+    var network = { amari: true, julie: true, paintbrush: true };
     var people = names.map(function (name) {
       return document.querySelector(".scene-fig-" + name);
     }).filter(Boolean);
@@ -634,6 +682,7 @@
     function place() {
       people.forEach(function (el, i) {
         if (phone.matches) (i % 2 ? right : left).appendChild(el);
+        else if (network[names[i]] && join) join.insertBefore(el, join.firstElementChild);
         else stage.insertBefore(el, anchor);
       });
     }
@@ -643,7 +692,7 @@
 
   /* ---- Paintbrush man fades in with the other Hangouts people. ---- */
   (function () {
-    var el = document.querySelector("#events .scene-fig-paintbrush");
+    var el = document.querySelector(".scene-fig-paintbrush");
     if (!el) return;
     if (reduce || placing) {
       el.classList.add("is-in");
@@ -661,6 +710,186 @@
     }
     window.addEventListener("scroll", check, { passive: true });
     requestAnimationFrame(check);
+  })();
+
+  /* ---- Left tab opens on a choice, then the matching sheet. ---- */
+  (function () {
+    var panel = document.getElementById("join-panel-form");
+    var door = document.getElementById("join-door");
+    if (!panel || !door) return;
+    function play(box) {
+      if (!box || reduce) return;
+      box.classList.remove("is-opening");
+      void box.offsetWidth;
+      box.classList.add("is-opening");
+    }
+    function open(sheet) {
+      panel.dataset.sheet = sheet;
+      var box = sheet === "member" ? document.getElementById("member-gate")
+        : sheet === "new" ? document.getElementById("join-form")
+        : door;
+      play(box);
+      if (sheet === "member") {
+        var card = document.getElementById("member-card");
+        var code = document.getElementById("member-code");
+        if (code && (!card || card.hidden)) code.focus();
+      } else if (sheet === "new") {
+        var name = document.getElementById("join-name");
+        if (name) name.focus();
+      }
+    }
+    door.addEventListener("click", function (e) {
+      var pick = e.target.closest("[data-sheet]");
+      if (!pick || !door.contains(pick)) return;
+      open(pick.getAttribute("data-sheet"));
+    });
+    panel.addEventListener("click", function (e) {
+      if (e.target.closest("[data-door]")) open("door");
+    });
+    function arm() {
+      if (panel.dataset.sheet === "door") play(door);
+    }
+    if ("IntersectionObserver" in window) {
+      var watch = new IntersectionObserver(function (entries) {
+        if (!entries.some(function (en) { return en.isIntersecting; })) return;
+        arm();
+        watch.disconnect();
+      }, { threshold: 0.35 });
+      watch.observe(panel);
+    } else {
+      arm();
+    }
+  })();
+
+  /* ---- Member sign-in. The code is their name. ---- */
+  (function () {
+    var form = document.getElementById("member-in");
+    var card = document.getElementById("member-card");
+    var miss = document.getElementById("member-miss");
+    var code = document.getElementById("member-code");
+    if (!form || !card || !code) return;
+    var members = {
+      umen: { name: "\u00fcmen", letter: "B", puppet: "Elmo", tie: "katsuma", pct: "65%", note: "They\u2019ve been to three Silly Spaces together. Their least-favorite letters both have a round shape. Both puppets are fuzzy little monsters with a huge mood." },
+      katsuma: { name: "katsuma", letter: "Q", puppet: "Oscar The Grouch", tie: "Eric", pct: "79%", note: "They\u2019ve been to three Silly Spaces together, and they both spent time at MDHS. Their least-favorite letters make the same K sound. Both puppets are messy and a little feral." },
+      rachtot: { name: "rachtot", letter: "F", puppet: "Muscular Pink Flower (Like the sunflower from plants vs zombies)", tie: "julie pooly", pct: "60%", note: "They were both at F\u2019ing the Front, and they both spent time at 101. Their least-favorite letters are both used as grades. Their puppets went all in on pink." },
+      eric: { name: "Eric", letter: "K (fake c)", puppet: "Animal From Sesame Street", tie: "katsuma", pct: "79%", note: "They\u2019ve been to three Silly Spaces together, and they both spent time at MDHS. Their least-favorite letters make the same K sound. Both puppets are messy and a little feral." },
+      maya: { name: "M Diddy P", letter: "I", puppet: "", tie: "rachtot", pct: "25%", note: "They were both at F\u2019ing the Front, and they both spent time at 101." },
+      julie: { name: "julie pooly", letter: "G", puppet: "A Forest Green Rabbit in a Pink Romper with a Matcha", tie: "rachtot", pct: "60%", note: "They were both at F\u2019ing the Front, and they both spent time at 101. Their least-favorite letters are both used as grades. Their puppets went all in on pink." },
+      haran: { name: "Haran", letter: "Q", puppet: "A Pirate with a Humming Bird on Shoulder", tie: "katsuma", pct: "38%", note: "They have the same least-favorite letter." },
+      darren: { name: "THE GAME", letter: "L (cus he doesn\u2019t take L\u2019s)", puppet: "An All Black Mysterious Construction Entity", tie: "Bug Eyes", pct: "31%", note: "They were both at F\u2019ing the Front. Their puppets feel like they belong in the same story." },
+      meranda: { name: "Bug Eyes", letter: "K", puppet: "Orange and Lorax-like", tie: "Eric", pct: "67%", note: "They were both at F\u2019ing the Front. They have the same least-favorite letter. Both puppets go heavy on orange." }
+    };
+    var byName = {};
+    Object.keys(members).forEach(function (id) {
+      var member = members[id];
+      byName[key(id)] = member;
+      byName[key(member.name)] = member;
+    });
+    function key(value) {
+      return String(value || "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]/g, "");
+    }
+    function show(member) {
+      var pairs = [{ q: "What\u2019s your least favourite letter?", a: member.letter }];
+      if (member.puppet) pairs.push({ q: "What Would a Puppet of You Look Like?", a: member.puppet });
+      var qa = document.getElementById("member-qa");
+      qa.replaceChildren();
+      pairs.forEach(function (pair) {
+        var row = document.createElement("p");
+        row.className = "member-stat";
+        var label = document.createElement("span");
+        label.textContent = pair.q;
+        var answer = document.createElement("b");
+        answer.textContent = pair.a;
+        row.append(label, answer);
+        qa.appendChild(row);
+      });
+      document.getElementById("member-name").textContent = member.name;
+      var link = document.getElementById("member-link");
+      var label = link.querySelector("span");
+      link.replaceChildren(label);
+      var who = document.createElement("div");
+      who.className = "member-who";
+      var person = document.createElement("b");
+      person.textContent = member.tie;
+      var pct = document.createElement("i");
+      pct.textContent = member.pct;
+      who.append(person, pct);
+      var note = document.createElement("small");
+      note.textContent = member.note;
+      link.append(who, note);
+      form.hidden = true;
+      card.hidden = false;
+      if (miss) miss.hidden = true;
+    }
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var member = byName[key(code.value)];
+      if (!member) {
+        if (miss) miss.hidden = false;
+        return;
+      }
+      show(member);
+    });
+    var out = document.getElementById("member-out");
+    var month = document.getElementById("member-month");
+    var snow = document.getElementById("member-snow");
+    var sent = document.getElementById("member-sent");
+    var signed = null;
+    if (out) {
+      out.addEventListener("click", function () {
+        card.hidden = true;
+        form.hidden = false;
+        code.value = "";
+        signed = null;
+        if (snow) snow.value = "";
+        if (sent) sent.hidden = true;
+        if (miss) miss.hidden = true;
+        code.focus();
+      });
+    }
+    var showMember = show;
+    show = function (member) {
+      signed = member;
+      if (sent) sent.hidden = true;
+      showMember(member);
+    };
+    if (month && snow) {
+      var posting = false;
+      month.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (!signed || posting) return;
+        var answer = snow.value.trim();
+        if (!answer) return;
+        posting = true;
+        var btn = month.querySelector('button[type="submit"]');
+        var label = btn ? btn.textContent : "";
+        if (btn) { btn.disabled = true; btn.textContent = "Sending\u2026"; }
+        if (sent) sent.hidden = true;
+        var data = new URLSearchParams();
+        data.set("entry.2005620554", signed.name);
+        data.set("entry.839337160", answer);
+        // The sheet still requires email and where-we-met, so a member
+        // answer is marked there instead of being dropped.
+        data.set("entry.1045781291", "member@sillyspaces.com");
+        data.set("entry.1974083101", "Member");
+        fetch("https://docs.google.com/forms/d/e/1FAIpQLSduNueIhu_vV0TZPLxF0hxtZ26TMj40Pc4doNe0KVIPYaIk5Q/formResponse", {
+          method: "POST",
+          mode: "no-cors",
+          body: data
+        }).then(function () {
+          month.reset();
+          if (sent) { sent.hidden = false; sent.textContent = "Sent."; }
+        }).catch(function () {
+          if (sent) {
+            sent.hidden = false;
+            sent.textContent = "That didn\u2019t send. Try again.";
+          }
+        }).then(function () {
+          posting = false;
+          if (btn) { btn.disabled = false; btn.textContent = label; }
+        });
+      });
+    }
   })();
 
   /* ---- Join form: posts into the Silly Space Friend Forum Google Form
