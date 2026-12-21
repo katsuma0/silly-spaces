@@ -171,7 +171,7 @@ def read_event(folder):
         print(f"note  {folder.name}: {len(skipped)} HEIC file(s) ignored, convert them to JPG")
     if not photos:
         print(f"note  {folder.name}: no photos yet, showing a blank cover")
-    # a folder named 2026-07-09-something gives the calendar its date
+    # a folder named 2026-07-09-something gives the carousel its date
     m = re.match(r"(\d{4}-\d{2}-\d{2})", folder.name)
     def small(p):
         t = make_thumb(p)
