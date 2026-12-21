@@ -67,7 +67,7 @@ Cross border volleyball to settle the debate for the greatest Canadian province.
 Date and time go out to the list first.
 ```
 
-Line one is the title. Then `key: value` lines, any of `date`, `time`, `where` and `tags`, all optional, in any order. A blank line, then the description, one paragraph per line. Write the date as `YYYY-MM-DD` once it is known: the card shows it as "November 8, 2026", the calendar picks it up, and the card hides itself the day after, so nothing needs deleting. Anything else, like `??/??/??`, shows as written. A tag called `Free` gets the blue pill.
+Line one is the title. Then `key: value` lines, any of `date`, `time`, `where` and `tags`, all optional, in any order. A blank line, then the description, one paragraph per line. Write the date as `YYYY-MM-DD` once it is known: the card shows it as "November 8, 2026", and the card hides itself the day after, so nothing needs deleting. Anything else, like `??/??/??`, shows as written. A tag called `Free` gets the blue pill.
 
 Every upcoming event also gets its own page at `/events/<slug>.html` with the poster, a share button and an empty photo box. When it moves to the gallery as `YYYY-MM-DD-<slug>`, the old link forwards to the new page, so a shared link keeps working.
 
