@@ -38,7 +38,7 @@ June 14, 2026
 Pickup at Milliken Park. Teams picked on the spot, score forgotten by the end.
 ```
 
-Line one is the title, line two is the date in any wording, everything after that is the description. Then from the repo root (or skip this and let the Action do it, see below):
+Line one is the title, line two is the date in any wording, everything after that is the description. The photo grid shows every photo as a 4:3 tile, so a tall photo can lose its subject. Add a line like `focus: 03.jpg 50 70` (50% across, 70% down) and that tile centers on the spot. Then from the repo root (or skip this and let the Action do it, see below):
 
 ```
 python3 build.py

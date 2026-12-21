@@ -149,7 +149,7 @@ def read_event(folder):
     lines = info.read_text(encoding="utf-8-sig").splitlines()
     title = lines[0].strip() if lines else folder.name
     when = lines[1].strip() if len(lines) > 1 else ""
-    tags, paras = [], []
+    tags, paras, focus_lines = [], [], []
     for line in lines[2:]:
         s = line.strip()
         if not s:
@@ -157,6 +157,10 @@ def read_event(folder):
         m = re.match(r"tags:\s*(.*)$", s, re.I)
         if m:
             tags = [t.strip() for t in m.group(1).split(",") if t.strip()]
+            continue
+        m = re.match(r"focus:\s*(\S+)\s+(\d+)%?\s+(\d+)%?\s*$", s, re.I)
+        if m:
+            focus_lines.append(m.groups())
             continue
         paras.append(s)
     desc = " ".join(paras)
@@ -176,7 +180,21 @@ def read_event(folder):
     def small(p):
         t = make_thumb(p)
         return f"/assets/photos/{folder.name}/thumbs/{t.name}" if t else f"/assets/photos/{folder.name}/{p.name}"
-    return {"title": title, "when": when, "desc": desc, "paras": paras, "tags": tags, "slug": folder.name,
+    # focus: 03.jpg 50 70 means the subject sits 50% across and 70% down that photo.
+    # The grid tile is 4:3, so a tall photo gets cropped; this keeps the subject in view.
+    crops = {}
+    for name, fx, fy in focus_lines:
+        match = next((p for p in photos if p.name.lower() == name.lower()), None)
+        if match is None or Image is None:
+            print(f"note  {folder.name}: focus line for {name} matches no photo")
+            continue
+        w, h = Image.open(match).size
+        pos = []
+        for f, shown in ((int(fx), min(1.0, (h * 4 / 3) / w)), (int(fy), min(1.0, (w * 3 / 4) / h))):
+            # object-position is a share of the overflow, not a point in the photo
+            pos.append("50%" if shown >= 1 else f"{max(0.0, min(1.0, (f / 100 - shown / 2) / (1 - shown))) * 100:.0f}%")
+        crops[f"/assets/photos/{folder.name}/{match.name}"] = " ".join(pos)
+    return {"title": title, "when": when, "desc": desc, "paras": paras, "tags": tags, "slug": folder.name, "crops": crops,
             "date": m.group(1) if m else "",
             "photos": [f"/assets/photos/{folder.name}/{p.name}" for p in photos],
             "thumbs": [small(p) for p in photos]}
@@ -636,13 +654,18 @@ def page_info(ev, upcoming):
             "image": SITE + quote(image) if image else SITE + "/assets/og.png"}
 
 
+def crop_style(ev, photo):
+    pos = (ev.get("crops") or {}).get(photo)
+    return f' style="object-position: {pos}"' if pos else ""
+
+
 def render_event_page(ev, nav, foot, head, upcoming=False):
     info = page_info(ev, upcoming)
     url = f"{SITE}/events/{ev['slug']}.html"
     photos = [] if upcoming else ev["photos"]
     if photos:
         tiles = "\n".join(
-            f'        <button class="photo" type="button" data-index="{i}" data-src="{escape(p)}"><img src="{escape(t)}" alt="" loading="lazy" decoding="async"></button>'
+            f'        <button class="photo" type="button" data-index="{i}" data-src="{escape(p)}"><img src="{escape(t)}" alt="" loading="lazy" decoding="async"{crop_style(ev, p)}></button>'
             for i, (p, t) in enumerate(zip(ev["photos"], ev["thumbs"])))
         grid = f'      <div class="photo-grid reveal" data-delay="2">\n{tiles}\n      </div>'
     elif upcoming:
