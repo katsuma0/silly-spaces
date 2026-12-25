@@ -53,3 +53,13 @@ address: 100 Queen St W, Toronto, ON M5H 2N2
 tags: lights, skating, ice, rink, downtown, city hall, square, festival, volleyball, christmas
 lat: 43.6526
 lng: -79.3833
+
+Queens Park
+kind: place
+event: Santa Said So
+why: busy people in a busy place
+logo: /assets/partners/queens.jpg?v=2
+ad: Festive Lights
+adline: Free at the Legislative Building through Dec 23. Santa, crafts, and lights on the grounds.
+adurl: https://www.ola.org/en/office-assembly/whats-happening/festive-lights-queens-park
+tags: park, queens park, bench, downtown, university, legislature, statue
