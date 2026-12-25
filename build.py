@@ -150,6 +150,7 @@ def read_event(folder):
     title = lines[0].strip() if lines else folder.name
     when = lines[1].strip() if len(lines) > 1 else ""
     tags, paras, focus_lines = [], [], []
+    cover_name = ""
     for line in lines[2:]:
         s = line.strip()
         if not s:
@@ -157,6 +158,10 @@ def read_event(folder):
         m = re.match(r"tags:\s*(.*)$", s, re.I)
         if m:
             tags = [t.strip() for t in m.group(1).split(",") if t.strip()]
+            continue
+        m = re.match(r"cover:\s*(\S+)\s*$", s, re.I)
+        if m:
+            cover_name = m.group(1)
             continue
         m = re.match(r"focus:\s*(\S+)\s+(\d+)%?\s+(\d+)%?\s*$", s, re.I)
         if m:
@@ -194,10 +199,23 @@ def read_event(folder):
             # object-position is a share of the overflow, not a point in the photo
             pos.append("50%" if shown >= 1 else f"{max(0.0, min(1.0, (f / 100 - shown / 2) / (1 - shown))) * 100:.0f}%")
         crops[f"/assets/photos/{folder.name}/{match.name}"] = " ".join(pos)
+    photo_urls = [f"/assets/photos/{folder.name}/{p.name}" for p in photos]
+    thumb_urls = [small(p) for p in photos]
+    cover = photo_urls[0] if photo_urls else ""
+    cover_thumb = thumb_urls[0] if thumb_urls else ""
+    if cover_name:
+        match = next((i for i, p in enumerate(photos) if p.name.lower() == cover_name.lower()), None)
+        if match is None:
+            print(f"note  {folder.name}: cover line for {cover_name} matches no photo")
+        else:
+            cover = photo_urls[match]
+            cover_thumb = thumb_urls[match]
     return {"title": title, "when": when, "desc": desc, "paras": paras, "tags": tags, "slug": folder.name, "crops": crops,
             "date": m.group(1) if m else "",
-            "photos": [f"/assets/photos/{folder.name}/{p.name}" for p in photos],
-            "thumbs": [small(p) for p in photos]}
+            "photos": photo_urls,
+            "thumbs": thumb_urls,
+            "cover": cover,
+            "cover_thumb": cover_thumb}
 
 
 def title_tag(t):
@@ -216,7 +234,7 @@ def tag_pills(tags, past=False):
 
 
 def render(ev, i):
-    cover = ev["thumbs"][0] if ev["photos"] else "/assets/photos/blank.svg"
+    cover = ev.get("cover_thumb") or (ev["thumbs"][0] if ev["photos"] else "/assets/photos/blank.svg")
     date = f' data-date="{ev["date"]}"' if ev["date"] else ""
     nophoto = "" if ev["photos"] else " no-photos"
     desc = "&#10;".join(escape(t) for t in ev["paras"])
@@ -647,7 +665,7 @@ def page_info(ev, upcoming):
     else:
         facts = ev["when"]
         title = f"{ev['title']} · Silly Spaces"
-        image = ev["photos"][0] if ev["photos"] else None
+        image = ev.get("cover") or (ev["photos"][0] if ev["photos"] else None)
         eyebrow = ev["when"]
     desc = clip(". ".join(x for x in [facts, blurb] if x)) or f"{ev['title']}. A Silly Spaces event."
     return {"title": title, "desc": desc, "facts": facts, "eyebrow": eyebrow,
